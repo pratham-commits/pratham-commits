@@ -170,6 +170,15 @@ export const site = {
   researchProjects: [
     {
       id: 'R001',
+      title: 'CMAB+',
+      meta: 'BANDITS · LIVE VIDEO',
+      description:
+        'With two classmates, a bitrate controller for low-latency live video over Starlink, built on the MMSys \'24 LinTS player. After each 15-second satellite handover the original player requests the top quality rung without looking at throughput, and slow links stall. Five added rules cap every request at measured throughput and hold a low rung after a stall. In 450 emulated sessions, rebuffering on a 4 Mbit/s link went from 62-82% to 0%, and on a replayed Starlink trace it dropped 71-86%. On that trace, the dash.js L2A baseline still rebuffers less.',
+      href: 'https://github.com/pratham-commits/CMAB_plus',
+      linkLabel: 'GitHub ↗',
+    },
+    {
+      id: 'R002',
       title: 'Violent HAR Detection',
       meta: 'CV · YOLO-POSE · LSTM',
       description:
@@ -178,7 +187,7 @@ export const site = {
       linkLabel: 'GitHub ↗',
     },
     {
-      id: 'R002',
+      id: 'R003',
       title: 'Hazard Surveillance and Maintenance Car',
       meta: 'IOT · CV · ESP-CAM',
       description:
@@ -223,6 +232,22 @@ export const site = {
   projects: [
     {
       id: 'A001',
+      title: 'Metered',
+      meta: 'GCP · RIDE MATCHING',
+      description:
+        'Cloud-native ride matching on GCP, built with two teammates: eight services behind one public API, deployed by Argo CD. I owned the request service and its UI, matching that finds a nearby driver through an H3 hash ring, and dispatch that assigns that driver exactly once inside a Firestore transaction. Ride Request and Matching autoscale on CPU, and the same path exports Prometheus and Grafana metrics.',
+      href: 'https://github.com/pratham-commits/metered',
+    },
+    {
+      id: 'A002',
+      title: 'LuckyStonks',
+      meta: 'RAFT · GRPC · TRADING',
+      description:
+        'A replicated trading system in Python and gRPC, built with two teammates. Orders commit through a Raft log on a five-peer cluster, with persistence, log compaction, and snapshots. The live checks kill the leader, send 200 orders at once, and confirm the surviving peers still agree on the trade tape. 47 tests.',
+      href: 'https://github.com/pratham-commits/luckystonks',
+    },
+    {
+      id: 'A003',
       title: 'Pikd',
       meta: 'NEXT.JS · FACE RECOGNITION',
       description:
@@ -231,7 +256,7 @@ export const site = {
       demo: 'https://pikd-photos.vercel.app/',
     },
     {
-      id: 'A002',
+      id: 'A004',
       title: 'Vaani (Gujarati Small Language Model)',
       meta: 'SLM · ~110M · GUJARATI',
       description:
@@ -240,7 +265,7 @@ export const site = {
       demo: 'https://huggingface.co/pratham-commits/vaani-gujarati-slm',
     },
     {
-      id: 'A003',
+      id: 'A005',
       title: 'Reflect Reads',
       meta: 'MERN · BOOKSTORE',
       description:
