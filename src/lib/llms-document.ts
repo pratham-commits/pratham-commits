@@ -39,7 +39,7 @@ export function buildLlmsDocument(baseUrl: string, data: Site): string {
   for (const job of data.experience) {
     lines.push(`### ${job.company} (${job.dates})`);
     lines.push(`Role: ${job.role}`);
-    lines.push(`Impact: ${job.impact}`);
+    if (job.impact) lines.push(`Impact: ${job.impact}`);
     for (const h of job.highlights) {
       lines.push(`- ${h}`);
     }
@@ -61,8 +61,12 @@ export function buildLlmsDocument(baseUrl: string, data: Site): string {
 
   lines.push('## Selected projects');
   for (const p of data.projects) {
-    lines.push(`### ${p.id} ${p.title} (${p.meta})`);
-    lines.push(p.description);
+    lines.push(`### ${p.title} (${p.label})`);
+    lines.push(p.lead);
+    for (const section of p.sections) {
+      lines.push(section.heading);
+      for (const paragraph of section.paragraphs) lines.push(paragraph);
+    }
     lines.push(`- [Repository](${p.href})`);
     if (p.demo) lines.push(`- [Live demo](${p.demo})`);
     lines.push('');
@@ -71,8 +75,17 @@ export function buildLlmsDocument(baseUrl: string, data: Site): string {
   lines.push('## Research');
   for (const entry of data.researchProjects) {
     lines.push(`### ${entry.id} ${entry.title} (${entry.meta})`);
-    lines.push(entry.description);
-    if (entry.href) lines.push(`- [${entry.linkLabel ?? 'Link'}](${entry.href})`);
+    if (entry.lead) lines.push(entry.lead);
+    else lines.push(entry.description);
+    if (entry.sections) {
+      for (const section of entry.sections) {
+        lines.push(section.heading);
+        for (const paragraph of section.paragraphs) lines.push(paragraph);
+      }
+    }
+    if (entry.slug) lines.push(`- [Write-up](${url}/work/${entry.slug}/)`);
+    if (entry.href) lines.push(`- [Repository](${entry.href})`);
+    if (entry.report) lines.push(`- [Report](${entry.report})`);
     lines.push('');
   }
 

@@ -1,0 +1,328 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Footer from '../../components/Footer.astro';
+import ProjectDiagrams from '../../components/ProjectDiagrams.astro';
+import SiteNav from '../../components/SiteNav.astro';
+import { site } from '../../data/site';
+import '../../styles/newspaper.css';
+
+type WorkPage = {
+  slug: string;
+  title: string;
+  label: string;
+  lead: string;
+  sections: { heading: string; paragraphs: string[] }[];
+  href: string;
+  demo?: string;
+  report?: string;
+  backHref: string;
+  backLabel: string;
+};
+
+export function getStaticPaths() {
+  const projects = site.projects.map((project) => ({
+    params: { slug: project.slug },
+    props: {
+      project: {
+        slug: project.slug,
+        title: project.title,
+        label: project.label,
+        lead: project.lead,
+        sections: project.sections,
+        href: project.href,
+        demo: project.demo,
+        backHref: '/#work',
+        backLabel: 'Back to the list',
+      } satisfies WorkPage,
+    },
+  }));
+
+  const research = site.researchProjects
+    .filter(
+      (entry) =>
+        entry.slug && entry.lead && entry.sections && entry.href,
+    )
+    .map((entry) => ({
+      params: { slug: entry.slug as string },
+      props: {
+        project: {
+          slug: entry.slug as string,
+          title: entry.title,
+          label: entry.meta,
+          lead: entry.lead as string,
+          sections: entry.sections ?? [],
+          href: entry.href as string,
+          report: entry.report,
+          backHref: '/#research',
+          backLabel: 'Back to research',
+        } satisfies WorkPage,
+      },
+    }));
+
+  return [...projects, ...research];
+}
+
+const { project } = Astro.props as { project: WorkPage };
+---
+
+<BaseLayout title={`${project.title} · Pratham Shah`} description={project.lead}>
+  <main class="paper">
+    <article class="journal j-work">
+      <header class="j-bar">
+        <a class="j-brand" href="/">Pratham Shah</a>
+        <SiteNav current="work" />
+      </header>
+
+      <p class="j-work-kicker">{project.label}</p>
+      <h1>{project.title}</h1>
+      <p class="j-work-lead">{project.lead}</p>
+
+      {
+        project.sections.map((section, index) => (
+          <section class="j-work-section">
+            <h2>{section.heading}</h2>
+            {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+            <ProjectDiagrams slug={project.slug} after={index} />
+          </section>
+        ))
+      }
+
+      {
+        project.slug === 'vaani' ? (
+          <section class="j-work-section">
+            <h2>Eval scores</h2>
+            <p>These are the published harness scores for the final model and the models it was compared with.</p>
+            <div class="j-table-wrap">
+              <table class="j-table">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>Parameters</th>
+                    <th>Multiple choice</th>
+                    <th>Instruction</th>
+                    <th>Open-book</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Vaani</td>
+                    <td>110M</td>
+                    <td>38.6%</td>
+                    <td>70%</td>
+                    <td>44.1%</td>
+                  </tr>
+                  <tr>
+                    <td>gemma-2-2b-it</td>
+                    <td>2B</td>
+                    <td>37.2%</td>
+                    <td>67%</td>
+                    <td>37.8%</td>
+                  </tr>
+                  <tr>
+                    <td>sarvam-1</td>
+                    <td>2B</td>
+                    <td>36.6%</td>
+                    <td>24%</td>
+                    <td>40.2%</td>
+                  </tr>
+                  <tr>
+                    <td>Navarasa-2.0</td>
+                    <td>2B</td>
+                    <td>42.8%</td>
+                    <td>54%</td>
+                    <td>35.0%</td>
+                  </tr>
+                  <tr>
+                    <td>Qwen2.5-7B-Instruct</td>
+                    <td>7B</td>
+                    <td>51.0%</td>
+                    <td>53%</td>
+                    <td>44.0%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ) : null
+      }
+
+      {
+        project.slug === 'cmab-plus' ? (
+          <section class="j-work-section">
+            <h2>Measured sessions</h2>
+            <p>Means of five 300-second sessions. The 4 Mbit/s rows use a 3-second target. The trace rows use the final player, with the stall guard on.</p>
+            <div class="j-table-wrap">
+              <table class="j-table">
+                <thead>
+                  <tr>
+                    <th>Case</th>
+                    <th>Player</th>
+                    <th>Latency</th>
+                    <th>Rebuffer</th>
+                    <th>Bitrate</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>4 Mbit/s, CUBIC</td>
+                    <td>Old CMAB</td>
+                    <td>8.58 s</td>
+                    <td>82.25%</td>
+                    <td>6000 kbps</td>
+                  </tr>
+                  <tr>
+                    <td>4 Mbit/s, CUBIC</td>
+                    <td>CMAB+</td>
+                    <td>3.54 s</td>
+                    <td>0%</td>
+                    <td>1473 kbps</td>
+                  </tr>
+                  <tr>
+                    <td>4 Mbit/s, CUBIC</td>
+                    <td>L2A</td>
+                    <td>3.36 s</td>
+                    <td>0%</td>
+                    <td>1500 kbps</td>
+                  </tr>
+                  <tr>
+                    <td>4 Mbit/s, BBR</td>
+                    <td>Old CMAB</td>
+                    <td>8.66 s</td>
+                    <td>65.69%</td>
+                    <td>6000 kbps</td>
+                  </tr>
+                  <tr>
+                    <td>4 Mbit/s, BBR</td>
+                    <td>CMAB+</td>
+                    <td>3.62 s</td>
+                    <td>0%</td>
+                    <td>1477 kbps</td>
+                  </tr>
+                  <tr>
+                    <td>4 Mbit/s, BBR</td>
+                    <td>L2A</td>
+                    <td>3.40 s</td>
+                    <td>0%</td>
+                    <td>1500 kbps</td>
+                  </tr>
+                  <tr>
+                    <td>Starlink trace, CUBIC, 3 s</td>
+                    <td>Old CMAB</td>
+                    <td>19.62 s</td>
+                    <td>81.14%</td>
+                    <td>6000 kbps</td>
+                  </tr>
+                  <tr>
+                    <td>Starlink trace, CUBIC, 3 s</td>
+                    <td>CMAB+</td>
+                    <td>6.46 s</td>
+                    <td>14.67%</td>
+                    <td>851 kbps</td>
+                  </tr>
+                  <tr>
+                    <td>Starlink trace, CUBIC, 3 s</td>
+                    <td>L2A</td>
+                    <td>4.19 s</td>
+                    <td>0.52%</td>
+                    <td>316 kbps</td>
+                  </tr>
+                  <tr>
+                    <td>Starlink trace, BBR, 3 s</td>
+                    <td>Old CMAB</td>
+                    <td>7.16 s</td>
+                    <td>28.98%</td>
+                    <td>5882 kbps</td>
+                  </tr>
+                  <tr>
+                    <td>Starlink trace, BBR, 3 s</td>
+                    <td>CMAB+</td>
+                    <td>6.05 s</td>
+                    <td>8.29%</td>
+                    <td>2658 kbps</td>
+                  </tr>
+                  <tr>
+                    <td>Starlink trace, BBR, 3 s</td>
+                    <td>L2A</td>
+                    <td>3.91 s</td>
+                    <td>0.77%</td>
+                    <td>449 kbps</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ) : null
+      }
+
+      {
+        project.slug === 'violence-har' ? (
+          <section class="j-work-section">
+            <h2>Test table</h2>
+            <p>These scores are from the project report. TimeSformer is the highest test accuracy in that table.</p>
+            <div class="j-table-wrap">
+              <table class="j-table">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>Test accuracy</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>R(2+1)D</td>
+                    <td>89.66%</td>
+                    <td>0.8286</td>
+                    <td>1.0</td>
+                  </tr>
+                  <tr>
+                    <td>YOLO-Pose and LSTM</td>
+                    <td>91.38%</td>
+                    <td>0.9286</td>
+                    <td>0.8966</td>
+                  </tr>
+                  <tr>
+                    <td>TimeSformer</td>
+                    <td>98.28%</td>
+                    <td>0.9667</td>
+                    <td>1.0</td>
+                  </tr>
+                  <tr>
+                    <td>Fusion model</td>
+                    <td>95.16%</td>
+                    <td>0.9559</td>
+                    <td>0.9516</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ) : null
+      }
+
+      <p class="j-work-links">
+        <a href={project.href} target="_blank" rel="noreferrer">Code</a>
+        {
+          project.demo ? (
+            <a href={project.demo} target="_blank" rel="noreferrer">
+              {project.slug === 'vaani' ? 'Weights' : 'Live'}
+            </a>
+          ) : null
+        }
+        {
+          project.report ? (
+            <a href={project.report} target="_blank" rel="noreferrer">Report</a>
+          ) : null
+        }
+        <a href={project.backHref}>{project.backLabel}</a>
+      </p>
+    </article>
+    <Footer
+      name={site.name}
+      siteUrl={Astro.site?.href.replace(/\/$/, '') ?? ''}
+      resumeHref={site.resume.href}
+      resumeLabel={site.resume.label}
+    />
+  </main>
+</BaseLayout>

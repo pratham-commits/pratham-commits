@@ -5,3 +5,7 @@ dist/
 .vercel/
 hg.json
 AGENTS.md
+.env
+.env.*
+.spotify-token.json
+data/spotify/

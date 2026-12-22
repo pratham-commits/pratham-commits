@@ -1,0 +1,1340 @@
+---
+interface Props {
+  slug: string;
+  after: number;
+}
+
+const { slug, after } = Astro.props;
+---
+
+{
+  slug === 'vaani' && after === 1 && (
+    <>
+      <figure class="j-figure">
+        <svg viewBox="0 0 960 268" role="img" aria-label="Vaani training pipeline from source text to packed tokens, then pretraining and fine-tuning">
+          <defs>
+            <marker id="vaani-pipe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+            </marker>
+          </defs>
+          <text x="24" y="28" class="d-kicker">Training pipeline</text>
+          <rect x="24" y="52" width="168" height="58" class="d-box"></rect>
+          <text x="108" y="76" class="d-title">Source text</text>
+          <text x="108" y="94" class="d-sub">Sangraha, Wikipedia,</text>
+          <text x="108" y="108" class="d-sub">FineWeb-2</text>
+          <line x1="192" y1="81" x2="224" y2="81" class="d-line" marker-end="url(#vaani-pipe)"></line>
+          <rect x="228" y="52" width="168" height="58" class="d-box"></rect>
+          <text x="312" y="76" class="d-title">Clean corpus</text>
+          <text x="312" y="94" class="d-sub">Native script, MinHash,</text>
+          <text x="312" y="108" class="d-sub">quality filters</text>
+          <line x1="396" y1="81" x2="428" y2="81" class="d-line" marker-end="url(#vaani-pipe)"></line>
+          <rect x="432" y="52" width="168" height="58" class="d-box"></rect>
+          <text x="516" y="76" class="d-title">Tokenizer</text>
+          <text x="516" y="94" class="d-sub">Character BPE,</text>
+          <text x="516" y="108" class="d-sub">32,000 tokens</text>
+          <line x1="600" y1="81" x2="632" y2="81" class="d-line" marker-end="url(#vaani-pipe)"></line>
+          <rect x="636" y="52" width="168" height="58" class="d-box"></rect>
+          <text x="720" y="76" class="d-title">Packed tokens</text>
+          <text x="720" y="98" class="d-sub">About 6.78B tokens</text>
+
+          <polyline points="720,110 720,132 108,132 108,156" class="d-line" marker-end="url(#vaani-pipe)"></polyline>
+
+          <rect x="24" y="160" width="168" height="58" class="d-box"></rect>
+          <text x="108" y="184" class="d-title">Pretrain</text>
+          <text x="108" y="202" class="d-sub">One L4, 13,000 steps</text>
+          <line x1="192" y1="189" x2="224" y2="189" class="d-line" marker-end="url(#vaani-pipe)"></line>
+          <rect x="228" y="160" width="168" height="58" class="d-box"></rect>
+          <text x="312" y="184" class="d-title">Instruction tune</text>
+          <text x="312" y="202" class="d-sub">Follow the request</text>
+          <line x1="396" y1="189" x2="428" y2="189" class="d-line" marker-end="url(#vaani-pipe)"></line>
+          <rect x="432" y="160" width="168" height="58" class="d-box"></rect>
+          <text x="516" y="184" class="d-title">Medical tune</text>
+          <text x="516" y="202" class="d-sub">Answer from a passage</text>
+          <line x1="600" y1="189" x2="632" y2="189" class="d-line" marker-end="url(#vaani-pipe)"></line>
+          <rect x="636" y="160" width="168" height="58" class="d-box d-box-strong"></rect>
+          <text x="720" y="184" class="d-title">Vaani</text>
+          <text x="720" y="202" class="d-sub">Published weights</text>
+          <text x="24" y="248" class="d-sub">Both rows read left to right. Fine-tuning starts only after the base model is trained.</text>
+        </svg>
+        <figcaption>The corpus is cleaned and tokenized before pretraining. Instruction tuning comes next, then medical tuning on questions that include the source passage.</figcaption>
+      </figure>
+      <figure class="j-figure">
+        <svg viewBox="0 0 960 210" role="img" aria-label="Tokenizer choice for Gujarati, character BPE against byte BPE">
+          <text x="24" y="28" class="d-kicker">Tokenizer choice</text>
+          <rect x="24" y="52" width="280" height="88" class="d-box"></rect>
+          <text x="164" y="82" class="d-title">Byte-level BPE</text>
+          <text x="164" y="104" class="d-sub">Tried first</text>
+          <text x="164" y="122" class="d-sub">Split Gujarati words into more pieces</text>
+          <rect x="340" y="52" width="280" height="88" class="d-box d-box-strong"></rect>
+          <text x="480" y="82" class="d-title">Character BPE, 32K</text>
+          <text x="480" y="104" class="d-sub">Kept for training</text>
+          <text x="480" y="122" class="d-sub">1.30 tokens per word</text>
+          <rect x="656" y="52" width="280" height="88" class="d-box"></rect>
+          <text x="796" y="82" class="d-title">Compared baselines</text>
+          <text x="796" y="104" class="d-sub">MUTANT 1.77 tokens/word</text>
+          <text x="796" y="122" class="d-sub">Sutra 2.15 tokens/word</text>
+          <text x="24" y="176" class="d-sub">A shorter token stream leaves more of the 2,048-token context for the sentence itself.</text>
+        </svg>
+        <figcaption>The character tokenizer was kept because it packed Gujarati more tightly than the byte tokenizer and the two multilingual baselines measured on the same sample.</figcaption>
+      </figure>
+    </>
+  )
+}
+
+{
+  slug === 'vaani' && after === 2 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 250" role="img" aria-label="One Vaani decoder layer with residual connections, repeated twelve times">
+        <defs>
+          <marker id="vaani-model" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">One decoder layer, repeated 12 times</text>
+        <rect x="16" y="108" width="88" height="52" class="d-box"></rect>
+        <text x="60" y="138" class="d-title">Tokens</text>
+        <line x1="104" y1="134" x2="124" y2="134" class="d-line" marker-end="url(#vaani-model)"></line>
+        <rect x="128" y="108" width="100" height="52" class="d-box"></rect>
+        <text x="178" y="138" class="d-title">Embedding</text>
+
+        <rect x="244" y="52" width="630" height="150" class="d-group"></rect>
+        <text x="256" y="72" class="d-kicker">Layer block</text>
+        <line x1="228" y1="134" x2="268" y2="134" class="d-line" marker-end="url(#vaani-model)"></line>
+        <rect x="272" y="108" width="100" height="52" class="d-box"></rect>
+        <text x="322" y="138" class="d-title">RMSNorm</text>
+        <line x1="372" y1="134" x2="392" y2="134" class="d-line" marker-end="url(#vaani-model)"></line>
+        <rect x="396" y="108" width="118" height="52" class="d-box"></rect>
+        <text x="455" y="130" class="d-title">Attention</text>
+        <text x="455" y="146" class="d-sub">RoPE, 12 heads</text>
+        <line x1="514" y1="134" x2="534" y2="134" class="d-line" marker-end="url(#vaani-model)"></line>
+        <circle cx="548" cy="134" r="13" class="d-box"></circle>
+        <text x="548" y="139" class="d-title">+</text>
+        <polyline points="250,134 250,176 548,176 548,147" class="d-line" marker-end="url(#vaani-model)"></polyline>
+
+        <line x1="561" y1="134" x2="580" y2="134" class="d-line" marker-end="url(#vaani-model)"></line>
+        <rect x="584" y="108" width="100" height="52" class="d-box"></rect>
+        <text x="634" y="138" class="d-title">RMSNorm</text>
+        <line x1="684" y1="134" x2="704" y2="134" class="d-line" marker-end="url(#vaani-model)"></line>
+        <rect x="708" y="108" width="100" height="52" class="d-box"></rect>
+        <text x="758" y="138" class="d-title">SwiGLU</text>
+        <line x1="808" y1="134" x2="828" y2="134" class="d-line" marker-end="url(#vaani-model)"></line>
+        <circle cx="842" cy="134" r="13" class="d-box"></circle>
+        <text x="842" y="139" class="d-title">+</text>
+        <polyline points="561,134 561,188 842,188 842,147" class="d-line" marker-end="url(#vaani-model)"></polyline>
+
+        <line x1="855" y1="134" x2="876" y2="134" class="d-line" marker-end="url(#vaani-model)"></line>
+        <rect x="880" y="108" width="68" height="52" class="d-box d-box-strong"></rect>
+        <text x="914" y="130" class="d-title">Next</text>
+        <text x="914" y="146" class="d-sub">token</text>
+        <text x="24" y="228" class="d-sub">Width 768, context 2,048 tokens, about 110 million parameters. Tied output weights. The plus nodes are residual adds.</text>
+      </svg>
+      <figcaption>Each layer normalizes the residual stream, mixes tokens with causal attention, adds that result back, then does the same for the SwiGLU feed-forward block. The tied head turns the last hidden state into the next token.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'vaani' && after === 3 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 200" role="img" aria-label="Vaani fine-tuning lineage from the pretrained base to the published model">
+        <defs>
+          <marker id="vaani-sft" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">Fine-tuning lineage</text>
+        <rect x="24" y="64" width="200" height="70" class="d-box"></rect>
+        <text x="124" y="94" class="d-title">Pretrained base</text>
+        <text x="124" y="114" class="d-sub">Next-token training</text>
+        <line x1="224" y1="99" x2="268" y2="99" class="d-line" marker-end="url(#vaani-sft)"></line>
+        <rect x="272" y="64" width="220" height="70" class="d-box"></rect>
+        <text x="382" y="94" class="d-title">Instruction tune</text>
+        <text x="382" y="114" class="d-sub">Follow the requested format</text>
+        <line x1="492" y1="99" x2="536" y2="99" class="d-line" marker-end="url(#vaani-sft)"></line>
+        <rect x="540" y="64" width="220" height="70" class="d-box"></rect>
+        <text x="650" y="94" class="d-title">Medical tune</text>
+        <text x="650" y="114" class="d-sub">Passage plus question</text>
+        <line x1="760" y1="99" x2="804" y2="99" class="d-line" marker-end="url(#vaani-sft)"></line>
+        <rect x="808" y="64" width="128" height="70" class="d-box d-box-strong"></rect>
+        <text x="872" y="94" class="d-title">Published</text>
+        <text x="872" y="114" class="d-sub">Hugging Face</text>
+        <text x="24" y="168" class="d-sub">A share of general instruction examples stayed in the medical stage so the model would keep the requested format.</text>
+      </svg>
+      <figcaption>The medical stage starts from the instruction-tuned model. It teaches the model to answer from a given passage.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'metered' && after === 0 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 268" role="img" aria-label="One Metered ride from request to final fare">
+        <defs>
+          <marker id="metered-ride" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">One ride</text>
+        <rect x="20" y="52" width="130" height="54" class="d-box"></rect>
+        <text x="85" y="84" class="d-title">Request</text>
+        <line x1="150" y1="79" x2="174" y2="79" class="d-line" marker-end="url(#metered-ride)"></line>
+        <rect x="178" y="52" width="130" height="54" class="d-box"></rect>
+        <text x="243" y="76" class="d-title">Fare estimate</text>
+        <text x="243" y="94" class="d-sub">Quote stored</text>
+        <line x1="308" y1="79" x2="332" y2="79" class="d-line" marker-end="url(#metered-ride)"></line>
+        <rect x="336" y="52" width="130" height="54" class="d-box"></rect>
+        <text x="401" y="76" class="d-title">Match job</text>
+        <text x="401" y="94" class="d-sub">Pub/Sub</text>
+        <line x1="466" y1="79" x2="490" y2="79" class="d-line" marker-end="url(#metered-ride)"></line>
+        <rect x="494" y="52" width="140" height="54" class="d-box"></rect>
+        <text x="564" y="76" class="d-title">Nearby driver</text>
+        <text x="564" y="94" class="d-sub">H3 cells</text>
+        <line x1="634" y1="79" x2="658" y2="79" class="d-line" marker-end="url(#metered-ride)"></line>
+        <rect x="662" y="52" width="130" height="54" class="d-box"></rect>
+        <text x="727" y="76" class="d-title">Accept</text>
+        <text x="727" y="94" class="d-sub">Rider confirms</text>
+        <line x1="792" y1="79" x2="816" y2="79" class="d-line" marker-end="url(#metered-ride)"></line>
+        <rect x="820" y="52" width="120" height="54" class="d-box d-box-strong"></rect>
+        <text x="880" y="84" class="d-title">Dispatch</text>
+
+        <polyline points="880,106 880,132 160,132 160,156" class="d-line" marker-end="url(#metered-ride)"></polyline>
+        <rect x="40" y="160" width="240" height="54" class="d-box"></rect>
+        <text x="160" y="182" class="d-title">Trip tracking</text>
+        <text x="160" y="200" class="d-sub">Board, route, finish</text>
+        <line x1="280" y1="187" x2="312" y2="187" class="d-line" marker-end="url(#metered-ride)"></line>
+        <rect x="316" y="160" width="250" height="54" class="d-box"></rect>
+        <text x="441" y="182" class="d-title">Completion file</text>
+        <text x="441" y="200" class="d-sub">Cloud Storage</text>
+        <line x1="566" y1="187" x2="598" y2="187" class="d-line" marker-end="url(#metered-ride)"></line>
+        <rect x="602" y="160" width="250" height="54" class="d-box d-box-strong"></rect>
+        <text x="727" y="182" class="d-title">Final fare</text>
+        <text x="727" y="200" class="d-sub">Eventarc writes Cloud SQL</text>
+        <text x="24" y="246" class="d-sub">Matching proposes a driver. Ride Request asks Dispatch to assign that driver after the rider accepts.</text>
+      </svg>
+      <figcaption>The first row finds and assigns a driver. The second row records the trip and writes the final fare only after the completion file lands in storage.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'metered' && after === 1 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 430" role="img" aria-label="Metered service map with Ride Request as the only public entry">
+        <defs>
+          <marker id="metered-svc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">Service map</text>
+        <rect x="24" y="176" width="112" height="56" class="d-box"></rect>
+        <text x="80" y="209" class="d-title">Browser</text>
+        <line x1="136" y1="204" x2="164" y2="204" class="d-line" marker-end="url(#metered-svc)"></line>
+        <rect x="168" y="164" width="156" height="80" class="d-box d-box-strong"></rect>
+        <text x="246" y="198" class="d-title">Ride Request</text>
+        <text x="246" y="218" class="d-sub">Only public service</text>
+
+        <polyline points="324,184 348,184 348,78 376,78" class="d-line" marker-end="url(#metered-svc)"></polyline>
+        <line x1="324" y1="204" x2="376" y2="204" class="d-line" marker-end="url(#metered-svc)"></line>
+        <polyline points="324,224 348,224 348,330 376,330" class="d-line" marker-end="url(#metered-svc)"></polyline>
+
+        <rect x="380" y="52" width="148" height="52" class="d-box"></rect>
+        <text x="454" y="83" class="d-title">Rider</text>
+        <rect x="380" y="178" width="148" height="52" class="d-box"></rect>
+        <text x="454" y="209" class="d-title">Driver</text>
+        <rect x="380" y="304" width="148" height="52" class="d-box"></rect>
+        <text x="454" y="335" class="d-title">Trip Tracking</text>
+
+        <polyline points="246,164 246,40 668,40 668,52" class="d-line" marker-end="url(#metered-svc)"></polyline>
+        <rect x="596" y="52" width="148" height="52" class="d-box"></rect>
+        <text x="670" y="76" class="d-title">Pub/Sub</text>
+        <text x="670" y="92" class="d-sub">Match jobs</text>
+        <line x1="670" y1="104" x2="670" y2="128" class="d-line" marker-end="url(#metered-svc)"></line>
+        <rect x="596" y="132" width="148" height="52" class="d-box"></rect>
+        <text x="670" y="163" class="d-title">Matching</text>
+        <polyline points="596,158 560,158 560,204 528,204" class="d-line" marker-end="url(#metered-svc)"></polyline>
+
+        <rect x="596" y="304" width="148" height="52" class="d-box d-box-strong"></rect>
+        <text x="670" y="328" class="d-title">Dispatch</text>
+        <text x="670" y="344" class="d-sub">gRPC Assign</text>
+        <polyline points="246,244 246,388 670,388 670,356" class="d-line" marker-end="url(#metered-svc)"></polyline>
+
+        <polyline points="246,164 246,40 860,40 860,52" class="d-line" marker-end="url(#metered-svc)"></polyline>
+        <rect x="788" y="52" width="148" height="52" class="d-box"></rect>
+        <text x="862" y="83" class="d-title">Fare</text>
+        <rect x="788" y="178" width="148" height="52" class="d-box"></rect>
+        <text x="862" y="202" class="d-title">Demand</text>
+        <text x="862" y="218" class="d-sub">Flink and sink</text>
+        <rect x="788" y="304" width="148" height="52" class="d-box"></rect>
+        <text x="862" y="335" class="d-title">Kafka</text>
+        <line x1="862" y1="304" x2="862" y2="230" class="d-line" marker-end="url(#metered-svc)"></line>
+        <polyline points="528,330 560,330 560,372 862,372 862,356" class="d-line" marker-end="url(#metered-svc)"></polyline>
+        <text x="24" y="416" class="d-sub">Ride Request calls Fare for the estimate, publishes the match job, and calls Dispatch after accept. Matching asks Driver for candidates.</text>
+      </svg>
+      <figcaption>The browser talks only to Ride Request. Matching asks Driver for nearby candidates. Dispatch is the only writer of the live assignment lock.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'metered' && after === 2 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 210" role="img" aria-label="Metered H3 lookup and consistent hash ring">
+        <defs>
+          <marker id="metered-h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">Finding candidates</text>
+        <rect x="24" y="64" width="150" height="70" class="d-box"></rect>
+        <text x="99" y="94" class="d-title">Pickup</text>
+        <text x="99" y="114" class="d-sub">Latitude, longitude</text>
+        <line x1="174" y1="99" x2="206" y2="99" class="d-line" marker-end="url(#metered-h3)"></line>
+        <rect x="210" y="64" width="150" height="70" class="d-box"></rect>
+        <text x="285" y="94" class="d-title">H3 cell</text>
+        <text x="285" y="114" class="d-sub">Resolution 8</text>
+        <line x1="360" y1="99" x2="392" y2="99" class="d-line" marker-end="url(#metered-h3)"></line>
+        <rect x="396" y="64" width="160" height="70" class="d-box"></rect>
+        <text x="476" y="94" class="d-title">Neighbours</text>
+        <text x="476" y="114" class="d-sub">Cell plus ring k=1</text>
+        <line x1="556" y1="99" x2="588" y2="99" class="d-line" marker-end="url(#metered-h3)"></line>
+        <rect x="592" y="64" width="160" height="70" class="d-box"></rect>
+        <text x="672" y="94" class="d-title">Hash ring</text>
+        <text x="672" y="114" class="d-sub">Partitions p0 to p3</text>
+        <line x1="752" y1="99" x2="784" y2="99" class="d-line" marker-end="url(#metered-h3)"></line>
+        <rect x="788" y="64" width="148" height="70" class="d-box d-box-strong"></rect>
+        <text x="862" y="94" class="d-title">Candidates</text>
+        <text x="862" y="114" class="d-sub">Driver gRPC</text>
+        <text x="24" y="172" class="d-sub">The ring hashes the H3 cell id, so nearby cells tend to share a partition. Fare distance still uses the raw coordinates.</text>
+      </svg>
+      <figcaption>Matching looks only in the pickup neighbourhood. The hash ring decides which partition owns each cell. Dispatch later decides which driver wins.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'metered' && after === 3 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 280" role="img" aria-label="Metered stores and the services that write them">
+        <defs>
+          <marker id="metered-store" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">Stores and streams</text>
+        <rect x="24" y="56" width="210" height="78" class="d-box"></rect>
+        <text x="129" y="86" class="d-title">Cloud SQL</text>
+        <text x="129" y="106" class="d-sub">Profiles, rides, fares</text>
+        <text x="129" y="122" class="d-sub">Private IP</text>
+        <rect x="258" y="56" width="210" height="78" class="d-box"></rect>
+        <text x="363" y="86" class="d-title">Firestore</text>
+        <text x="363" y="106" class="d-sub">Presence and locks</text>
+        <text x="363" y="122" class="d-sub">Dispatch writes the lock</text>
+        <rect x="492" y="56" width="210" height="78" class="d-box"></rect>
+        <text x="597" y="86" class="d-title">Cloud Storage</text>
+        <text x="597" y="106" class="d-sub">GPS and completions</text>
+        <text x="597" y="122" class="d-sub">Triggers final fare</text>
+        <rect x="726" y="56" width="210" height="78" class="d-box"></rect>
+        <text x="831" y="86" class="d-title">GKE, Mumbai</text>
+        <text x="831" y="106" class="d-sub">Services and Kafka</text>
+        <text x="831" y="122" class="d-sub">asia-south1</text>
+
+        <rect x="24" y="168" width="280" height="62" class="d-box"></rect>
+        <text x="164" y="194" class="d-title">Pub/Sub</text>
+        <text x="164" y="214" class="d-sub">Match jobs, dead-letter after 5 tries</text>
+        <rect x="340" y="168" width="280" height="62" class="d-box"></rect>
+        <text x="480" y="194" class="d-title">Kafka</text>
+        <text x="480" y="214" class="d-sub">Ride and trip events</text>
+        <line x1="620" y1="199" x2="652" y2="199" class="d-line" marker-end="url(#metered-store)"></line>
+        <rect x="656" y="168" width="280" height="62" class="d-box"></rect>
+        <text x="796" y="194" class="d-title">Flink windows</text>
+        <text x="796" y="214" class="d-sub">One-minute demand counts</text>
+      </svg>
+      <figcaption>Relational records, live locks, and trip files stay in separate stores. Match jobs travel on Pub/Sub. Domain events travel on Kafka.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'metered' && after === 4 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 250" role="img" aria-label="Metered deploy path from git to the cluster">
+        <defs>
+          <marker id="metered-deploy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">Deploy path</text>
+        <rect x="24" y="52" width="180" height="64" class="d-box"></rect>
+        <text x="114" y="80" class="d-title">Terraform</text>
+        <text x="114" y="98" class="d-sub">Network, cluster, stores</text>
+        <line x1="204" y1="84" x2="248" y2="84" class="d-line" marker-end="url(#metered-deploy)"></line>
+        <rect x="252" y="52" width="200" height="64" class="d-box"></rect>
+        <text x="352" y="80" class="d-title">GKE and data stores</text>
+        <text x="352" y="98" class="d-sub">Built once from code</text>
+
+        <rect x="24" y="140" width="160" height="64" class="d-box"></rect>
+        <text x="104" y="168" class="d-title">GitHub main</text>
+        <text x="104" y="186" class="d-sub">Manifests and code</text>
+        <line x1="184" y1="172" x2="216" y2="172" class="d-line" marker-end="url(#metered-deploy)"></line>
+        <rect x="220" y="140" width="190" height="64" class="d-box"></rect>
+        <text x="315" y="168" class="d-title">Artifact Registry</text>
+        <text x="315" y="186" class="d-sub">Image tagged by git SHA</text>
+        <line x1="410" y1="172" x2="442" y2="172" class="d-line" marker-end="url(#metered-deploy)"></line>
+        <rect x="446" y="140" width="170" height="64" class="d-box"></rect>
+        <text x="531" y="168" class="d-title">Argo CD</text>
+        <text x="531" y="186" class="d-sub">Watches git</text>
+        <line x1="616" y1="172" x2="648" y2="172" class="d-line" marker-end="url(#metered-deploy)"></line>
+        <rect x="652" y="140" width="160" height="64" class="d-box d-box-strong"></rect>
+        <text x="732" y="168" class="d-title">GKE</text>
+        <text x="732" y="186" class="d-sub">Rolls the pods</text>
+        <text x="24" y="230" class="d-sub">Terraform creates the cloud. Day-to-day service deploys go through Argo CD.</text>
+      </svg>
+      <figcaption>A normal service deploy pins a git commit in the manifests. Argo CD rolls the cluster to that commit.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'luckystonks' && after === 1 && (
+    <>
+      <figure class="j-figure">
+        <svg viewBox="0 0 960 220" role="img" aria-label="LuckyStonks order path from client to committed trade">
+          <defs>
+            <marker id="lucky-order" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+            </marker>
+          </defs>
+          <text x="24" y="28" class="d-kicker">Order path</text>
+          <rect x="24" y="72" width="140" height="64" class="d-box"></rect>
+          <text x="94" y="100" class="d-title">Client</text>
+          <text x="94" y="118" class="d-sub">Terminal or CLI</text>
+          <line x1="164" y1="104" x2="196" y2="104" class="d-line" marker-end="url(#lucky-order)"></line>
+          <rect x="200" y="72" width="150" height="64" class="d-box"></rect>
+          <text x="275" y="100" class="d-title">Trading server</text>
+          <text x="275" y="118" class="d-sub">gRPC</text>
+          <line x1="350" y1="104" x2="382" y2="104" class="d-line" marker-end="url(#lucky-order)"></line>
+          <rect x="386" y="72" width="150" height="64" class="d-box"></rect>
+          <text x="461" y="100" class="d-title">Leader</text>
+          <text x="461" y="118" class="d-sub">Accepts writes</text>
+          <line x1="536" y1="104" x2="568" y2="104" class="d-line" marker-end="url(#lucky-order)"></line>
+          <rect x="572" y="72" width="160" height="64" class="d-box"></rect>
+          <text x="652" y="100" class="d-title">Matching engine</text>
+          <text x="652" y="118" class="d-sub">Limit order book</text>
+          <line x1="732" y1="104" x2="764" y2="104" class="d-line" marker-end="url(#lucky-order)"></line>
+          <rect x="768" y="72" width="168" height="64" class="d-box d-box-strong"></rect>
+          <text x="852" y="100" class="d-title">Committed trade</text>
+          <text x="852" y="118" class="d-sub">Same tape on peers</text>
+          <text x="24" y="176" class="d-sub">If the client reaches a follower, the follower returns the leader address and the client retries there.</text>
+        </svg>
+        <figcaption>The client sends a limit order to the trading service. The leader matches it, and the fill is committed only after the cluster log accepts the entry.</figcaption>
+      </figure>
+      <figure class="j-figure">
+        <svg viewBox="0 0 960 220" role="img" aria-label="LuckyStonks limit order matching on the book">
+          <defs>
+            <marker id="lucky-book" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+            </marker>
+          </defs>
+          <text x="24" y="28" class="d-kicker">A limit order on the book</text>
+          <rect x="24" y="64" width="200" height="78" class="d-box"></rect>
+          <text x="124" y="96" class="d-title">Buy RELIANCE</text>
+          <text x="124" y="116" class="d-sub">Limit 2500, quantity 5</text>
+          <line x1="224" y1="103" x2="268" y2="103" class="d-line" marker-end="url(#lucky-book)"></line>
+          <rect x="272" y="64" width="200" height="78" class="d-box"></rect>
+          <text x="372" y="96" class="d-title">Resting sells</text>
+          <text x="372" y="116" class="d-sub">Same symbol, same book</text>
+          <line x1="472" y1="103" x2="516" y2="103" class="d-line" marker-end="url(#lucky-book)"></line>
+          <rect x="520" y="64" width="200" height="78" class="d-box"></rect>
+          <text x="620" y="96" class="d-title">Fill or rest</text>
+          <text x="620" y="116" class="d-sub">Crossed price fills</text>
+          <line x1="720" y1="103" x2="764" y2="103" class="d-line" marker-end="url(#lucky-book)"></line>
+          <rect x="768" y="64" width="168" height="78" class="d-box d-box-strong"></rect>
+          <text x="852" y="96" class="d-title">Portfolios</text>
+          <text x="852" y="116" class="d-sub">Cash and shares</text>
+          <text x="24" y="180" class="d-sub">A repeated client request id returns the earlier result, so a retry does not place the order twice.</text>
+        </svg>
+        <figcaption>The engine owns the users, the order books, and the trade list. A fill updates both sides and is applied after the log commit.</figcaption>
+      </figure>
+    </>
+  )
+}
+
+{
+  slug === 'luckystonks' && after === 2 && (
+    <>
+      <figure class="j-figure">
+        <svg viewBox="0 0 960 280" role="img" aria-label="LuckyStonks five peer cluster with a leader and four followers">
+          <defs>
+            <marker id="lucky-raft" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+            </marker>
+          </defs>
+          <text x="24" y="28" class="d-kicker">Five-peer cluster</text>
+          <rect x="370" y="48" width="220" height="64" class="d-box d-box-strong"></rect>
+          <text x="480" y="76" class="d-title">Leader</text>
+          <text x="480" y="94" class="d-sub">Heartbeats every 0.5s</text>
+          <line x1="480" y1="112" x2="480" y2="140" class="d-line"></line>
+          <line x1="130" y1="140" x2="830" y2="140" class="d-line"></line>
+          <line x1="130" y1="140" x2="130" y2="164" class="d-line" marker-end="url(#lucky-raft)"></line>
+          <line x1="340" y1="140" x2="340" y2="164" class="d-line" marker-end="url(#lucky-raft)"></line>
+          <line x1="620" y1="140" x2="620" y2="164" class="d-line" marker-end="url(#lucky-raft)"></line>
+          <line x1="830" y1="140" x2="830" y2="164" class="d-line" marker-end="url(#lucky-raft)"></line>
+          <rect x="40" y="168" width="180" height="58" class="d-box"></rect>
+          <text x="130" y="202" class="d-title">Follower</text>
+          <rect x="250" y="168" width="180" height="58" class="d-box"></rect>
+          <text x="340" y="202" class="d-title">Follower</text>
+          <rect x="530" y="168" width="180" height="58" class="d-box"></rect>
+          <text x="620" y="202" class="d-title">Follower</text>
+          <rect x="740" y="168" width="180" height="58" class="d-box"></rect>
+          <text x="830" y="202" class="d-title">Follower</text>
+          <text x="24" y="258" class="d-sub">A commit needs three of the five peers. Election timeouts are randomized between 3 and 5 seconds.</text>
+        </svg>
+        <figcaption>The leader copies each log entry to the followers. The entry is committed when a majority has stored it.</figcaption>
+      </figure>
+      <figure class="j-figure">
+        <svg viewBox="0 0 960 210" role="img" aria-label="LuckyStonks persistence, compaction, and snapshot catch-up">
+          <defs>
+            <marker id="lucky-disk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+            </marker>
+          </defs>
+          <text x="24" y="28" class="d-kicker">Disk and catch-up</text>
+          <rect x="24" y="64" width="200" height="70" class="d-box"></rect>
+          <text x="124" y="94" class="d-title">Committed write</text>
+          <text x="124" y="114" class="d-sub">Log and engine state</text>
+          <line x1="224" y1="99" x2="268" y2="99" class="d-line" marker-end="url(#lucky-disk)"></line>
+          <rect x="272" y="64" width="200" height="70" class="d-box"></rect>
+          <text x="372" y="94" class="d-title">Peer disk</text>
+          <text x="372" y="114" class="d-sub">Survives a restart</text>
+          <line x1="472" y1="99" x2="516" y2="99" class="d-line" marker-end="url(#lucky-disk)"></line>
+          <rect x="520" y="64" width="200" height="70" class="d-box"></rect>
+          <text x="620" y="94" class="d-title">Log compaction</text>
+          <text x="620" y="114" class="d-sub">Snapshot of state</text>
+          <line x1="720" y1="99" x2="764" y2="99" class="d-line" marker-end="url(#lucky-disk)"></line>
+          <rect x="768" y="64" width="168" height="70" class="d-box d-box-strong"></rect>
+          <text x="852" y="94" class="d-title">Lagging peer</text>
+          <text x="852" y="114" class="d-sub">Catches up</text>
+          <text x="24" y="172" class="d-sub">Each peer reloads the same orders and portfolios after a restart. A peer that missed too much of the log can install a snapshot.</text>
+        </svg>
+        <figcaption>Persistence keeps the market across restarts. Compaction and snapshots keep a lagging peer from replaying the whole history.</figcaption>
+      </figure>
+    </>
+  )
+}
+
+{
+  slug === 'luckystonks' && after === 3 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 200" role="img" aria-label="Optional LuckyStonks insight service beside the exchange">
+        <defs>
+          <marker id="lucky-insight" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">Optional insight path</text>
+        <rect x="24" y="64" width="200" height="70" class="d-box d-box-strong"></rect>
+        <text x="124" y="94" class="d-title">Exchange</text>
+        <text x="124" y="114" class="d-sub">Matching and the log</text>
+        <line x1="224" y1="99" x2="268" y2="99" class="d-line" marker-end="url(#lucky-insight)"></line>
+        <rect x="272" y="64" width="220" height="70" class="d-box"></rect>
+        <text x="382" y="94" class="d-title">Insight service</text>
+        <text x="382" y="114" class="d-sub">Reads the trade tape</text>
+        <line x1="492" y1="99" x2="536" y2="99" class="d-line" marker-end="url(#lucky-insight)"></line>
+        <rect x="540" y="64" width="200" height="70" class="d-box"></rect>
+        <text x="640" y="94" class="d-title">Model server</text>
+        <text x="640" y="114" class="d-sub">Optional vLLM</text>
+        <rect x="772" y="64" width="164" height="70" class="d-box"></rect>
+        <text x="854" y="94" class="d-title">Portfolio answer</text>
+        <text x="854" y="114" class="d-sub">Read only</text>
+        <line x1="740" y1="99" x2="772" y2="99" class="d-line" marker-end="url(#lucky-insight)"></line>
+        <text x="24" y="168" class="d-sub">The exchange matches orders and keeps the log even when the insight service is off.</text>
+      </svg>
+      <figcaption>Insight can answer questions about a portfolio. Matching and replication do not depend on it.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'pikd' && after === 0 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 210" role="img" aria-label="Pikd organizer upload path">
+        <defs>
+          <marker id="pikd-upload" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">Organizer upload</text>
+        <rect x="24" y="64" width="160" height="70" class="d-box"></rect>
+        <text x="104" y="94" class="d-title">Organizer</text>
+        <text x="104" y="114" class="d-sub">Signed in</text>
+        <line x1="184" y1="99" x2="216" y2="99" class="d-line" marker-end="url(#pikd-upload)"></line>
+        <rect x="220" y="64" width="170" height="70" class="d-box"></rect>
+        <text x="305" y="94" class="d-title">Presigned URL</text>
+        <text x="305" y="114" class="d-sub">Direct to storage</text>
+        <line x1="390" y1="99" x2="422" y2="99" class="d-line" marker-end="url(#pikd-upload)"></line>
+        <rect x="426" y="64" width="180" height="70" class="d-box"></rect>
+        <text x="516" y="94" class="d-title">WebP files</text>
+        <text x="516" y="114" class="d-sub">Full image and thumbnail</text>
+        <line x1="606" y1="99" x2="638" y2="99" class="d-line" marker-end="url(#pikd-upload)"></line>
+        <rect x="642" y="64" width="140" height="70" class="d-box"></rect>
+        <text x="712" y="94" class="d-title">Photo row</text>
+        <text x="712" y="114" class="d-sub">Upload complete</text>
+        <line x1="782" y1="99" x2="814" y2="99" class="d-line" marker-end="url(#pikd-upload)"></line>
+        <rect x="818" y="64" width="118" height="70" class="d-box d-box-strong"></rect>
+        <text x="877" y="94" class="d-title">Index job</text>
+        <text x="877" y="114" class="d-sub">Queued</text>
+        <text x="24" y="172" class="d-sub">The browser can close after the upload. Indexing continues on the server.</text>
+      </svg>
+      <figcaption>Photos go straight to private storage. The app records the photo and queues indexing after the upload finishes.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'pikd' && after === 1 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 230" role="img" aria-label="Pikd photo indexing pipeline">
+        <defs>
+          <marker id="pikd-index" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">Indexing a photo</text>
+        <rect x="20" y="72" width="140" height="64" class="d-box"></rect>
+        <text x="90" y="100" class="d-title">Cron</text>
+        <text x="90" y="118" class="d-sub">Every minute</text>
+        <line x1="160" y1="104" x2="188" y2="104" class="d-line" marker-end="url(#pikd-index)"></line>
+        <rect x="192" y="72" width="150" height="64" class="d-box"></rect>
+        <text x="267" y="100" class="d-title">Worker</text>
+        <text x="267" y="118" class="d-sub">Secret header</text>
+        <line x1="342" y1="104" x2="370" y2="104" class="d-line" marker-end="url(#pikd-index)"></line>
+        <rect x="374" y="72" width="150" height="64" class="d-box"></rect>
+        <text x="449" y="100" class="d-title">Signed image</text>
+        <text x="449" y="118" class="d-sub">Short-lived link</text>
+        <line x1="524" y1="104" x2="552" y2="104" class="d-line" marker-end="url(#pikd-index)"></line>
+        <rect x="556" y="72" width="170" height="64" class="d-box"></rect>
+        <text x="641" y="100" class="d-title">YuNet and SFace</text>
+        <text x="641" y="118" class="d-sub">128-d embedding</text>
+        <line x1="726" y1="104" x2="754" y2="104" class="d-line" marker-end="url(#pikd-index)"></line>
+        <rect x="758" y="72" width="182" height="64" class="d-box d-box-strong"></rect>
+        <text x="849" y="100" class="d-title">photo_faces</text>
+        <text x="849" y="118" class="d-sub">One row per face</text>
+        <text x="24" y="176" class="d-sub">A group photo can match more than one guest. Failed jobs can be retried. Search uses only sface_2021dec_v1.</text>
+      </svg>
+      <figcaption>Uploads do not wait for face detection. A scheduled worker claims the job, calls the face service, and writes one embedding row per face.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'pikd' && after === 2 && (
+    <>
+      <figure class="j-figure">
+        <svg viewBox="0 0 960 210" role="img" aria-label="Pikd guest selfie search">
+          <defs>
+            <marker id="pikd-search" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+            </marker>
+          </defs>
+          <text x="24" y="28" class="d-kicker">Guest search</text>
+          <rect x="24" y="64" width="150" height="70" class="d-box"></rect>
+          <text x="99" y="94" class="d-title">Selfie</text>
+          <text x="99" y="114" class="d-sub">Sent once</text>
+          <line x1="174" y1="99" x2="206" y2="99" class="d-line" marker-end="url(#pikd-search)"></line>
+          <rect x="210" y="64" width="170" height="70" class="d-box"></rect>
+          <text x="295" y="94" class="d-title">Face service</text>
+          <text x="295" y="114" class="d-sub">Same embedding model</text>
+          <line x1="380" y1="99" x2="412" y2="99" class="d-line" marker-end="url(#pikd-search)"></line>
+          <rect x="416" y="64" width="180" height="70" class="d-box"></rect>
+          <text x="506" y="94" class="d-title">pgvector search</text>
+          <text x="506" y="114" class="d-sub">Cosine, this event</text>
+          <line x1="596" y1="99" x2="628" y2="99" class="d-line" marker-end="url(#pikd-search)"></line>
+          <rect x="632" y="64" width="140" height="70" class="d-box"></rect>
+          <text x="702" y="94" class="d-title">Photo ids</text>
+          <text x="702" y="114" class="d-sub">Threshold 0.45</text>
+          <line x1="772" y1="99" x2="804" y2="99" class="d-line" marker-end="url(#pikd-search)"></line>
+          <rect x="808" y="64" width="128" height="70" class="d-box d-box-strong"></rect>
+          <text x="872" y="94" class="d-title">Gallery</text>
+          <text x="872" y="114" class="d-sub">Signed links</text>
+          <text x="24" y="172" class="d-sub">Weak matches below the best score minus 0.12 are dropped. The returned photo links expire.</text>
+        </svg>
+        <figcaption>The selfie is embedded with the same model used at index time. The search stays inside the event.</figcaption>
+      </figure>
+      <figure class="j-figure">
+        <svg viewBox="0 0 960 200" role="img" aria-label="Pikd selfie handling and signed photo links">
+          <defs>
+            <marker id="pikd-privacy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+            </marker>
+          </defs>
+          <text x="24" y="28" class="d-kicker">What the search keeps</text>
+          <rect x="24" y="64" width="200" height="70" class="d-box"></rect>
+          <text x="124" y="94" class="d-title">Guest selfie</text>
+          <text x="124" y="114" class="d-sub">Used for this search</text>
+          <line x1="224" y1="99" x2="268" y2="99" class="d-line" marker-end="url(#pikd-privacy)"></line>
+          <rect x="272" y="64" width="200" height="70" class="d-box"></rect>
+          <text x="372" y="94" class="d-title">Embedding</text>
+          <text x="372" y="114" class="d-sub">Compared, then dropped</text>
+          <line x1="472" y1="99" x2="516" y2="99" class="d-line" marker-end="url(#pikd-privacy)"></line>
+          <rect x="520" y="64" width="200" height="70" class="d-box"></rect>
+          <text x="620" y="94" class="d-title">Matched photos</text>
+          <text x="620" y="114" class="d-sub">Event photos only</text>
+          <line x1="720" y1="99" x2="764" y2="99" class="d-line" marker-end="url(#pikd-privacy)"></line>
+          <rect x="768" y="64" width="168" height="70" class="d-box d-box-strong"></rect>
+          <text x="852" y="94" class="d-title">Signed URLs</text>
+          <text x="852" y="114" class="d-sub">Time limited</text>
+          <text x="24" y="168" class="d-sub">The selfie is processed for matching. It is not stored as a permanent guest profile. Search rate limits live in Postgres.</text>
+        </svg>
+        <figcaption>The guest receives temporary links to the matched event photos. The search itself is rate-limited in the database.</figcaption>
+      </figure>
+    </>
+  )
+}
+
+{
+  slug === 'pikd' && after === 3 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 300" role="img" aria-label="Pikd system map of browser, Next.js, Supabase, and the face service">
+        <defs>
+          <marker id="pikd-map" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">Where each part runs</text>
+        <rect x="24" y="112" width="160" height="70" class="d-box"></rect>
+        <text x="104" y="142" class="d-title">Browser</text>
+        <text x="104" y="162" class="d-sub">Organizer and guest</text>
+        <line x1="184" y1="147" x2="216" y2="147" class="d-line" marker-end="url(#pikd-map)"></line>
+        <rect x="220" y="104" width="200" height="86" class="d-box d-box-strong"></rect>
+        <text x="320" y="140" class="d-title">Next.js on Vercel</text>
+        <text x="320" y="160" class="d-sub">Pages, API, worker</text>
+        <polyline points="420,128 448,128 448,83 476,83" class="d-line" marker-end="url(#pikd-map)"></polyline>
+        <polyline points="420,166 448,166 448,213 476,213" class="d-line" marker-end="url(#pikd-map)"></polyline>
+        <rect x="480" y="48" width="200" height="70" class="d-box"></rect>
+        <text x="580" y="78" class="d-title">Supabase</text>
+        <text x="580" y="98" class="d-sub">Auth, Postgres, files</text>
+        <rect x="480" y="178" width="200" height="70" class="d-box"></rect>
+        <text x="580" y="208" class="d-title">Face service</text>
+        <text x="580" y="228" class="d-sub">Hugging Face Space</text>
+        <line x1="680" y1="83" x2="724" y2="83" class="d-line" marker-end="url(#pikd-map)"></line>
+        <rect x="728" y="48" width="208" height="70" class="d-box"></rect>
+        <text x="832" y="78" class="d-title">pgvector</text>
+        <text x="832" y="98" class="d-sub">Face search</text>
+        <rect x="728" y="178" width="208" height="70" class="d-box"></rect>
+        <text x="832" y="208" class="d-title">Supabase cron</text>
+        <text x="832" y="228" class="d-sub">Calls the worker</text>
+        <polyline points="832,178 832,147 420,147" class="d-line" marker-end="url(#pikd-map)"></polyline>
+        <text x="24" y="276" class="d-sub">The browser talks to Next.js. Next.js talks to Supabase and the face service. Cron keeps indexing moving after an upload.</text>
+      </svg>
+      <figcaption>The scheduled worker is an internal Next.js route. Supabase cron calls it every minute with a secret header.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'reflect-reads' && after === 1 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 210" role="img" aria-label="Reflect Reads sign-in and protected request">
+        <defs>
+          <marker id="reads-auth" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">Sign-in</text>
+        <rect x="24" y="64" width="150" height="70" class="d-box"></rect>
+        <text x="99" y="94" class="d-title">Sign up</text>
+        <text x="99" y="114" class="d-sub">Password hashed</text>
+        <line x1="174" y1="99" x2="206" y2="99" class="d-line" marker-end="url(#reads-auth)"></line>
+        <rect x="210" y="64" width="150" height="70" class="d-box"></rect>
+        <text x="285" y="94" class="d-title">Login</text>
+        <text x="285" y="114" class="d-sub">Check the hash</text>
+        <line x1="360" y1="99" x2="392" y2="99" class="d-line" marker-end="url(#reads-auth)"></line>
+        <rect x="396" y="64" width="150" height="70" class="d-box"></rect>
+        <text x="471" y="94" class="d-title">Token</text>
+        <text x="471" y="114" class="d-sub">JWT</text>
+        <line x1="546" y1="99" x2="578" y2="99" class="d-line" marker-end="url(#reads-auth)"></line>
+        <rect x="582" y="64" width="170" height="70" class="d-box"></rect>
+        <text x="667" y="94" class="d-title">Protected route</text>
+        <text x="667" y="114" class="d-sub">Cart, orders, admin</text>
+        <line x1="752" y1="99" x2="784" y2="99" class="d-line" marker-end="url(#reads-auth)"></line>
+        <rect x="788" y="64" width="148" height="70" class="d-box d-box-strong"></rect>
+        <text x="862" y="94" class="d-title">MongoDB</text>
+        <text x="862" y="114" class="d-sub">User record</text>
+        <text x="24" y="172" class="d-sub">Admin routes check the role again before they list every order or change a status.</text>
+      </svg>
+      <figcaption>The password is stored only as a bcrypt hash. Cart, order, and admin requests are rejected unless the token checks out.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'reflect-reads' && after === 2 && (
+    <>
+      <figure class="j-figure">
+        <svg viewBox="0 0 960 210" role="img" aria-label="Reflect Reads order flow">
+          <defs>
+            <marker id="reads-order" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+            </marker>
+          </defs>
+          <text x="24" y="28" class="d-kicker">Placing an order</text>
+          <rect x="24" y="64" width="150" height="70" class="d-box"></rect>
+          <text x="99" y="104" class="d-title">Catalog</text>
+          <line x1="174" y1="99" x2="206" y2="99" class="d-line" marker-end="url(#reads-order)"></line>
+          <rect x="210" y="64" width="150" height="70" class="d-box"></rect>
+          <text x="285" y="104" class="d-title">Cart</text>
+          <line x1="360" y1="99" x2="392" y2="99" class="d-line" marker-end="url(#reads-order)"></line>
+          <rect x="396" y="64" width="170" height="70" class="d-box"></rect>
+          <text x="481" y="104" class="d-title">Place order</text>
+          <line x1="566" y1="99" x2="598" y2="99" class="d-line" marker-end="url(#reads-order)"></line>
+          <rect x="602" y="64" width="160" height="70" class="d-box"></rect>
+          <text x="682" y="94" class="d-title">Order record</text>
+          <text x="682" y="114" class="d-sub">One per book</text>
+          <line x1="762" y1="99" x2="794" y2="99" class="d-line" marker-end="url(#reads-order)"></line>
+          <rect x="798" y="64" width="138" height="70" class="d-box d-box-strong"></rect>
+          <text x="867" y="104" class="d-title">History</text>
+          <text x="24" y="172" class="d-sub">Checkout writes the orders, attaches them to the user, and removes those books from the cart.</text>
+        </svg>
+        <figcaption>Each book in the cart becomes its own order document, so status can be tracked per book.</figcaption>
+      </figure>
+      <figure class="j-figure">
+        <svg viewBox="0 0 960 230" role="img" aria-label="Reflect Reads order status changes">
+          <defs>
+            <marker id="reads-status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+            </marker>
+          </defs>
+          <text x="24" y="28" class="d-kicker">Order status</text>
+          <rect x="24" y="56" width="180" height="64" class="d-box d-box-strong"></rect>
+          <text x="114" y="94" class="d-title">Order Placed</text>
+          <line x1="204" y1="88" x2="248" y2="88" class="d-line" marker-end="url(#reads-status)"></line>
+          <rect x="252" y="56" width="200" height="64" class="d-box"></rect>
+          <text x="352" y="94" class="d-title">Out for Delivery</text>
+          <line x1="452" y1="88" x2="496" y2="88" class="d-line" marker-end="url(#reads-status)"></line>
+          <rect x="500" y="56" width="180" height="64" class="d-box"></rect>
+          <text x="590" y="94" class="d-title">Delivered</text>
+          <polyline points="114,120 114,156 724,156 724,120" class="d-line" marker-end="url(#reads-status)"></polyline>
+          <rect x="724" y="56" width="180" height="64" class="d-box"></rect>
+          <text x="814" y="94" class="d-title">Cancelled</text>
+          <text x="24" y="200" class="d-sub">An admin moves the status. The reader sees the current status in order history.</text>
+        </svg>
+        <figcaption>An order starts as Order Placed. An admin can move it forward, or cancel it.</figcaption>
+      </figure>
+    </>
+  )
+}
+
+{
+  slug === 'reflect-reads' && after === 3 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 200" role="img" aria-label="Reflect Reads split between the React app, Express API, and MongoDB">
+        <defs>
+          <marker id="reads-split" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">How the three parts fit</text>
+        <rect x="40" y="64" width="240" height="70" class="d-box"></rect>
+        <text x="160" y="94" class="d-title">React app</text>
+        <text x="160" y="114" class="d-sub">Vite and Tailwind</text>
+        <line x1="280" y1="99" x2="332" y2="99" class="d-line" marker-end="url(#reads-split)"></line>
+        <rect x="336" y="64" width="260" height="70" class="d-box d-box-strong"></rect>
+        <text x="466" y="94" class="d-title">Express API</text>
+        <text x="466" y="114" class="d-sub">Books, cart, orders</text>
+        <line x1="596" y1="99" x2="648" y2="99" class="d-line" marker-end="url(#reads-split)"></line>
+        <rect x="652" y="64" width="260" height="70" class="d-box"></rect>
+        <text x="782" y="94" class="d-title">MongoDB</text>
+        <text x="782" y="114" class="d-sub">Users, books, orders</text>
+        <text x="24" y="168" class="d-sub">The browser talks to Express. Express reads and writes MongoDB. Axios carries the requests from the React app.</text>
+      </svg>
+      <figcaption>The storefront, the API, and the database stay in three separate processes.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'cmab-plus' && after === 0 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 250" role="img" aria-label="After a slot starts, old CMAB forces 6000 kbps while CMAB+ picks the highest rung that fits measured throughput">
+        <defs>
+          <marker id="cmab-slot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">After a slot starts</text>
+        <rect x="24" y="52" width="200" height="64" class="d-box"></rect>
+        <text x="124" y="78" class="d-title">New 15 s slot</text>
+        <text x="124" y="98" class="d-sub">Seconds 12, 27, 42, 57</text>
+        <line x1="224" y1="84" x2="268" y2="84" class="d-line" marker-end="url(#cmab-slot)"></line>
+        <rect x="272" y="52" width="300" height="64" class="d-box"></rect>
+        <text x="422" y="78" class="d-title">Old CMAB</text>
+        <text x="422" y="98" class="d-sub">Force 6000 kbps for 7 decisions</text>
+        <line x1="572" y1="84" x2="616" y2="84" class="d-line" marker-end="url(#cmab-slot)"></line>
+        <rect x="620" y="52" width="316" height="64" class="d-box"></rect>
+        <text x="778" y="78" class="d-title">4 Mbit/s link</text>
+        <text x="778" y="98" class="d-sub">Top rung is too high, buffer empties</text>
+
+        <line x1="124" y1="116" x2="124" y2="148" class="d-line"></line>
+        <line x1="124" y1="148" x2="268" y2="148" class="d-line" marker-end="url(#cmab-slot)"></line>
+        <rect x="272" y="124" width="300" height="64" class="d-box d-box-strong"></rect>
+        <text x="422" y="150" class="d-title">CMAB+</text>
+        <text x="422" y="170" class="d-sub">Highest rung at or below throughput</text>
+        <line x1="572" y1="156" x2="616" y2="156" class="d-line" marker-end="url(#cmab-slot)"></line>
+        <rect x="620" y="124" width="316" height="64" class="d-box d-box-strong"></rect>
+        <text x="778" y="150" class="d-title">4 Mbit/s link</text>
+        <text x="778" y="170" class="d-sub">1500 kbps fits, playback holds</text>
+        <text x="24" y="222" class="d-sub">Both players share LinTS after the bootstrap window. CMAB+ changes the quality that window is allowed to request.</text>
+      </svg>
+      <figcaption>The original player spends the start of each slot on the top rung. CMAB+ spends that window on the highest rung the measured throughput can carry.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'cmab-plus' && after === 1 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 268" role="img" aria-label="The five CMAB+ rules, from the feasible probe through the stall guard">
+        <defs>
+          <marker id="cmab-rules" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">Five rules, in order</text>
+        <rect x="24" y="52" width="168" height="70" class="d-box d-box-strong"></rect>
+        <text x="108" y="78" class="d-title">1. Feasible probe</text>
+        <text x="108" y="98" class="d-sub">Highest rung that</text>
+        <text x="108" y="112" class="d-sub">fits safe throughput</text>
+        <line x1="192" y1="87" x2="220" y2="87" class="d-line" marker-end="url(#cmab-rules)"></line>
+        <rect x="224" y="52" width="168" height="70" class="d-box"></rect>
+        <text x="308" y="78" class="d-title">2. Clamp</text>
+        <text x="308" y="98" class="d-sub">LinTS cannot choose</text>
+        <text x="308" y="112" class="d-sub">above that rung</text>
+        <line x1="392" y1="87" x2="420" y2="87" class="d-line" marker-end="url(#cmab-rules)"></line>
+        <rect x="424" y="52" width="168" height="70" class="d-box"></rect>
+        <text x="508" y="78" class="d-title">3. Step down</text>
+        <text x="508" y="98" class="d-sub">Only if the current</text>
+        <text x="508" y="112" class="d-sub">bitrate is too high</text>
+        <line x1="592" y1="87" x2="620" y2="87" class="d-line" marker-end="url(#cmab-rules)"></line>
+        <rect x="624" y="52" width="148" height="70" class="d-box"></rect>
+        <text x="698" y="78" class="d-title">4. Priority</text>
+        <text x="698" y="98" class="d-sub">DEFAULT only if a</text>
+        <text x="698" y="112" class="d-sub">rise was clamped</text>
+        <line x1="772" y1="87" x2="800" y2="87" class="d-line" marker-end="url(#cmab-rules)"></line>
+        <rect x="804" y="52" width="132" height="70" class="d-box"></rect>
+        <text x="870" y="78" class="d-title">5. Stall guard</text>
+        <text x="870" y="98" class="d-sub">On after the</text>
+        <text x="870" y="112" class="d-sub">buffer hits 0.05 s</text>
+
+        <rect x="24" y="156" width="280" height="64" class="d-box"></rect>
+        <text x="164" y="182" class="d-title">Safe throughput</text>
+        <text x="164" y="202" class="d-sub">dash.js value, already times 0.9</text>
+        <line x1="304" y1="188" x2="348" y2="188" class="d-line" marker-end="url(#cmab-rules)"></line>
+        <rect x="352" y="156" width="280" height="64" class="d-box d-box-strong"></rect>
+        <text x="492" y="182" class="d-title">Feasible rung</text>
+        <text x="492" y="202" class="d-sub">1500 kbps on a 4 Mbit/s link</text>
+        <line x1="632" y1="188" x2="676" y2="188" class="d-line" marker-end="url(#cmab-rules)"></line>
+        <rect x="680" y="156" width="256" height="64" class="d-box"></rect>
+        <text x="808" y="182" class="d-title">Played quality</text>
+        <text x="808" y="202" class="d-sub">Never above that rung</text>
+        <text x="24" y="248" class="d-sub">Live latency is unused for the step-down. The stall guard stays off while the buffer remains above 0.05 seconds.</text>
+      </svg>
+      <figcaption>Each later rule narrows the quality the player may request. The feasible rung is the ceiling for the rest of the decision.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'cmab-plus' && after === 2 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 250" role="img" aria-label="One CMAB+ decision, from the slot count to the played rung">
+        <defs>
+          <marker id="cmab-decide" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">One decision</text>
+        <rect x="24" y="52" width="200" height="64" class="d-box"></rect>
+        <text x="124" y="78" class="d-title">Read the slot</text>
+        <text x="124" y="98" class="d-sub">Throughput, quality, buffer</text>
+        <line x1="224" y1="84" x2="256" y2="84" class="d-line" marker-end="url(#cmab-decide)"></line>
+        <rect x="260" y="52" width="200" height="64" class="d-box"></rect>
+        <text x="360" y="78" class="d-title">Propose a rung</text>
+        <text x="360" y="98" class="d-sub">Probe first, then LinTS</text>
+        <line x1="460" y1="84" x2="492" y2="84" class="d-line" marker-end="url(#cmab-decide)"></line>
+        <rect x="496" y="52" width="200" height="64" class="d-box d-box-strong"></rect>
+        <text x="596" y="78" class="d-title">Apply the rules</text>
+        <text x="596" y="98" class="d-sub">Clamp, step-down, guard</text>
+        <line x1="696" y1="84" x2="728" y2="84" class="d-line" marker-end="url(#cmab-decide)"></line>
+        <rect x="732" y="52" width="204" height="64" class="d-box"></rect>
+        <text x="834" y="78" class="d-title">Play and record</text>
+        <text x="834" y="98" class="d-sub">Reward, then next count</text>
+
+        <rect x="24" y="148" width="280" height="58" class="d-box"></rect>
+        <text x="164" y="172" class="d-title">Inside the bootstrap</text>
+        <text x="164" y="190" class="d-sub">LinTS is skipped</text>
+        <rect x="340" y="148" width="280" height="58" class="d-box"></rect>
+        <text x="480" y="172" class="d-title">After the bootstrap</text>
+        <text x="480" y="190" class="d-sub">LinTS proposes, clamp still holds</text>
+        <rect x="656" y="148" width="280" height="58" class="d-box"></rect>
+        <text x="796" y="172" class="d-title">Slot boundary</text>
+        <text x="796" y="190" class="d-sub">Reset the count and LinTS history</text>
+        <text x="24" y="232" class="d-sub">A missing or non-positive throughput sends the feasible rung to the bottom of the ladder.</text>
+      </svg>
+      <figcaption>The bootstrap window and the LinTS window propose different rungs. The same clamp is applied after either proposal.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'cmab-plus' && after === 3 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 230" role="img" aria-label="CMAB+ testbed from the traffic shaper through dash.js to the three compared players">
+        <defs>
+          <marker id="cmab-lab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">Capacity testbed</text>
+        <rect x="24" y="56" width="200" height="70" class="d-box"></rect>
+        <text x="124" y="82" class="d-title">Traffic shaper</text>
+        <text x="124" y="102" class="d-sub">8, 4, or 1 Mbit/s</text>
+        <text x="124" y="116" class="d-sub">Handover at slot seconds</text>
+        <line x1="224" y1="91" x2="268" y2="91" class="d-line" marker-end="url(#cmab-lab)"></line>
+        <rect x="272" y="56" width="200" height="70" class="d-box"></rect>
+        <text x="372" y="82" class="d-title">nginx and Chrome</text>
+        <text x="372" y="102" class="d-sub">dash.js live player</text>
+        <text x="372" y="116" class="d-sub">CUBIC or BBR</text>
+        <line x1="472" y1="91" x2="516" y2="91" class="d-line" marker-end="url(#cmab-lab)"></line>
+        <rect x="520" y="48" width="416" height="86" class="d-group"></rect>
+        <text x="728" y="70" class="d-title">Three players, same ladder</text>
+        <text x="728" y="92" class="d-sub">Old CMAB, CMAB+, L2A</text>
+        <text x="728" y="110" class="d-sub">Five 300 s sessions per cell</text>
+        <text x="24" y="168" class="d-sub">Latency and bitrate drop the first 20% of samples. Rebuffer is the later share of buffer samples at or below 0.05 s.</text>
+        <text x="24" y="188" class="d-sub">The paper clock checks that CMAB+ still tracks old CMAB. The Starlink trace replays handover loss with the stall guard on.</text>
+      </svg>
+      <figcaption>Every player in a capacity cell sees the same shaper, ladder, duration, and congestion control.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'cmab-plus' && after === 4 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 220" role="img" aria-label="At 4 Mbit/s, old CMAB stays at 6000 kbps while CMAB+ and L2A stay near 1500 kbps">
+        <text x="24" y="28" class="d-kicker">4 Mbit/s, 3 s target</text>
+        <rect x="24" y="52" width="290" height="100" class="d-box"></rect>
+        <text x="169" y="80" class="d-title">Old CMAB</text>
+        <text x="169" y="102" class="d-sub">6000 kbps</text>
+        <text x="169" y="120" class="d-sub">CUBIC 82.25% rebuffer</text>
+        <text x="169" y="138" class="d-sub">BBR 65.69% rebuffer</text>
+        <rect x="335" y="52" width="290" height="100" class="d-box d-box-strong"></rect>
+        <text x="480" y="80" class="d-title">CMAB+</text>
+        <text x="480" y="102" class="d-sub">About 1475 kbps</text>
+        <text x="480" y="120" class="d-sub">0% rebuffer</text>
+        <text x="480" y="138" class="d-sub">3.54 to 3.62 s latency</text>
+        <rect x="646" y="52" width="290" height="100" class="d-box"></rect>
+        <text x="791" y="80" class="d-title">L2A</text>
+        <text x="791" y="102" class="d-sub">1500 kbps</text>
+        <text x="791" y="120" class="d-sub">0% rebuffer</text>
+        <text x="791" y="138" class="d-sub">3.36 to 3.40 s latency</text>
+        <text x="24" y="184" class="d-sub">On the Starlink trace, L2A still rebuffers less than CMAB+, at a lower bitrate.</text>
+      </svg>
+      <figcaption>At 4 Mbit/s, CMAB+ leaves the 6000 kbps lock and lands next to L2A. The Starlink trace is a separate result.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'violence-har' && after === 0 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 230" role="img" aria-label="Punch detection pipeline from video frames through pose, tracking, and fusion to a logged event">
+        <defs>
+          <marker id="har-pipe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">Live path</text>
+        <rect x="24" y="56" width="160" height="70" class="d-box"></rect>
+        <text x="104" y="82" class="d-title">Video frame</text>
+        <text x="104" y="102" class="d-sub">File or webcam</text>
+        <line x1="184" y1="91" x2="216" y2="91" class="d-line" marker-end="url(#har-pipe)"></line>
+        <rect x="220" y="56" width="168" height="70" class="d-box"></rect>
+        <text x="304" y="82" class="d-title">YOLOv8-Pose</text>
+        <text x="304" y="102" class="d-sub">Boxes and 17 keypoints</text>
+        <line x1="388" y1="91" x2="420" y2="91" class="d-line" marker-end="url(#har-pipe)"></line>
+        <rect x="424" y="56" width="160" height="70" class="d-box"></rect>
+        <text x="504" y="82" class="d-title">BoT-SORT</text>
+        <text x="504" y="102" class="d-sub">Stable track ids</text>
+        <line x1="584" y1="91" x2="616" y2="91" class="d-line" marker-end="url(#har-pipe)"></line>
+        <rect x="620" y="56" width="160" height="70" class="d-box d-box-strong"></rect>
+        <text x="700" y="82" class="d-title">Fusion model</text>
+        <text x="700" y="102" class="d-sub">Punch or NotPunch</text>
+        <line x1="780" y1="91" x2="812" y2="91" class="d-line" marker-end="url(#har-pipe)"></line>
+        <rect x="816" y="56" width="120" height="70" class="d-box"></rect>
+        <text x="876" y="82" class="d-title">Log</text>
+        <text x="876" y="102" class="d-sub">Id, time, score</text>
+        <text x="24" y="168" class="d-sub">Each track id keeps its own 16-frame RGB buffer and pose buffer. Scoring starts when that buffer is full.</text>
+        <text x="24" y="188" class="d-sub">The decision is per person. A second person in the same frame is scored on a separate clip.</text>
+      </svg>
+      <figcaption>Pose and tracking come first. The fusion model sees one person at a time, after that person has 16 frames.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'violence-har' && after === 1 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 250" role="img" aria-label="Each tracked person keeps an RGB crop buffer and a pose buffer before the clip is scored">
+        <defs>
+          <marker id="har-clip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">One tracked person</text>
+        <rect x="24" y="78" width="180" height="64" class="d-box"></rect>
+        <text x="114" y="104" class="d-title">Track id</text>
+        <text x="114" y="124" class="d-sub">Box from BoT-SORT</text>
+        <line x1="204" y1="110" x2="236" y2="110" class="d-line"></line>
+        <line x1="236" y1="72" x2="236" y2="152" class="d-line"></line>
+        <line x1="236" y1="72" x2="268" y2="72" class="d-line" marker-end="url(#har-clip)"></line>
+        <line x1="236" y1="152" x2="268" y2="152" class="d-line" marker-end="url(#har-clip)"></line>
+        <rect x="272" y="40" width="250" height="64" class="d-box"></rect>
+        <text x="397" y="66" class="d-title">RGB crop</text>
+        <text x="397" y="86" class="d-sub">Resize 128, center crop 112</text>
+        <rect x="272" y="120" width="250" height="64" class="d-box"></rect>
+        <text x="397" y="146" class="d-title">Pose vector</text>
+        <text x="397" y="166" class="d-sub">17 keypoints, 34 numbers</text>
+        <line x1="522" y1="72" x2="556" y2="72" class="d-line"></line>
+        <line x1="522" y1="152" x2="556" y2="152" class="d-line"></line>
+        <line x1="556" y1="72" x2="556" y2="152" class="d-line"></line>
+        <line x1="556" y1="110" x2="588" y2="110" class="d-line" marker-end="url(#har-clip)"></line>
+        <rect x="592" y="78" width="344" height="64" class="d-box d-box-strong"></rect>
+        <text x="764" y="104" class="d-title">16-frame clip</text>
+        <text x="764" y="124" class="d-sub">RGB sequence and pose sequence</text>
+        <text x="24" y="214" class="d-sub">A missing pose becomes zeros. Pose jitter is smoothed with an exponential moving average, weight 0.4.</text>
+        <text x="24" y="232" class="d-sub">Training samples 16 frames evenly across the video. A short video repeats the last frame.</text>
+      </svg>
+      <figcaption>The model needs both sequences for the same person and the same 16 frames.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'violence-har' && after === 2 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 300" role="img" aria-label="RGB and pose fusion model, ResNet and bidirectional LSTM on the frames, a small network on the pose, then a two-class head">
+        <defs>
+          <marker id="har-fuse" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">Fusion model</text>
+        <rect x="24" y="48" width="200" height="58" class="d-box"></rect>
+        <text x="124" y="72" class="d-title">RGB clip</text>
+        <text x="124" y="90" class="d-sub">16 frames, 112 px</text>
+        <line x1="224" y1="77" x2="256" y2="77" class="d-line" marker-end="url(#har-fuse)"></line>
+        <rect x="260" y="48" width="200" height="58" class="d-box"></rect>
+        <text x="360" y="72" class="d-title">ResNet18</text>
+        <text x="360" y="90" class="d-sub">512 numbers per frame</text>
+        <line x1="460" y1="77" x2="492" y2="77" class="d-line" marker-end="url(#har-fuse)"></line>
+        <rect x="496" y="48" width="200" height="58" class="d-box"></rect>
+        <text x="596" y="72" class="d-title">BiLSTM</text>
+        <text x="596" y="90" class="d-sub">Hidden 256, then mean</text>
+        <line x1="696" y1="77" x2="728" y2="77" class="d-line" marker-end="url(#har-fuse)"></line>
+        <rect x="732" y="48" width="204" height="58" class="d-box"></rect>
+        <text x="834" y="72" class="d-title">RGB vector</text>
+        <text x="834" y="90" class="d-sub">512 numbers</text>
+
+        <rect x="24" y="128" width="200" height="58" class="d-box"></rect>
+        <text x="124" y="152" class="d-title">Pose clip</text>
+        <text x="124" y="170" class="d-sub">16 by 34</text>
+        <line x1="224" y1="157" x2="256" y2="157" class="d-line" marker-end="url(#har-fuse)"></line>
+        <rect x="260" y="128" width="200" height="58" class="d-box"></rect>
+        <text x="360" y="152" class="d-title">Mean over time</text>
+        <text x="360" y="170" class="d-sub">One 34-number pose</text>
+        <line x1="460" y1="157" x2="492" y2="157" class="d-line" marker-end="url(#har-fuse)"></line>
+        <rect x="496" y="128" width="200" height="58" class="d-box"></rect>
+        <text x="596" y="152" class="d-title">Pose network</text>
+        <text x="596" y="170" class="d-sub">34 to 128 to 256 to 256</text>
+        <line x1="696" y1="157" x2="728" y2="157" class="d-line" marker-end="url(#har-fuse)"></line>
+        <rect x="732" y="128" width="204" height="58" class="d-box"></rect>
+        <text x="834" y="152" class="d-title">Pose vector</text>
+        <text x="834" y="170" class="d-sub">256 numbers</text>
+
+        <line x1="936" y1="77" x2="948" y2="77" class="d-line"></line>
+        <line x1="948" y1="77" x2="948" y2="206" class="d-line"></line>
+        <line x1="834" y1="186" x2="834" y2="206" class="d-line"></line>
+        <line x1="948" y1="206" x2="528" y2="206" class="d-line"></line>
+        <line x1="528" y1="206" x2="528" y2="220" class="d-line" marker-end="url(#har-fuse)"></line>
+        <rect x="312" y="224" width="432" height="52" class="d-box d-box-strong"></rect>
+        <text x="528" y="246" class="d-title">Join 768, then Punch or NotPunch</text>
+        <text x="528" y="264" class="d-sub">Head: 768 to 256 to 2</text>
+      </svg>
+      <figcaption>The LSTM reads the RGB features over time. The pose path averages the clip, then uses a small network. The two vectors are joined for the class scores.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'violence-har' && after === 3 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 220" role="img" aria-label="Dataset splits for punch detection, with Punch and NotPunch counts for train, validation, and test">
+        <text x="24" y="28" class="d-kicker">Report splits</text>
+        <rect x="24" y="52" width="290" height="100" class="d-box"></rect>
+        <text x="169" y="80" class="d-title">Train</text>
+        <text x="169" y="104" class="d-sub">224 Punch</text>
+        <text x="169" y="124" class="d-sub">224 NotPunch</text>
+        <rect x="335" y="52" width="290" height="100" class="d-box"></rect>
+        <text x="480" y="80" class="d-title">Validation</text>
+        <text x="480" y="104" class="d-sub">48 Punch</text>
+        <text x="480" y="124" class="d-sub">48 NotPunch</text>
+        <rect x="646" y="52" width="290" height="100" class="d-box d-box-strong"></rect>
+        <text x="791" y="80" class="d-title">Test</text>
+        <text x="791" y="104" class="d-sub">31 Punch</text>
+        <text x="791" y="124" class="d-sub">31 NotPunch</text>
+        <text x="24" y="184" class="d-sub">Sources named in the report: UCF Crime, Real-Life Violence Situations, iStock, and public Reddit clips.</text>
+      </svg>
+      <figcaption>The report keeps videos from the same scenario in one split, so a scene used in training is kept out of the test set.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'violence-har' && after === 4 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 220" role="img" aria-label="Streamlit demo path from a video source to a punch log and a saved frame">
+        <defs>
+          <marker id="har-demo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">Streamlit demo</text>
+        <rect x="24" y="56" width="200" height="70" class="d-box"></rect>
+        <text x="124" y="82" class="d-title">Upload or webcam</text>
+        <text x="124" y="102" class="d-sub">Punch threshold 0.60</text>
+        <line x1="224" y1="91" x2="268" y2="91" class="d-line" marker-end="url(#har-demo)"></line>
+        <rect x="272" y="56" width="220" height="70" class="d-box"></rect>
+        <text x="382" y="82" class="d-title">Score each track</text>
+        <text x="382" y="102" class="d-sub">After 16 buffered frames</text>
+        <line x1="492" y1="91" x2="536" y2="91" class="d-line" marker-end="url(#har-demo)"></line>
+        <rect x="540" y="56" width="180" height="70" class="d-box d-box-strong"></rect>
+        <text x="630" y="82" class="d-title">Punch event</text>
+        <text x="630" y="102" class="d-sub">Red box for 20 frames</text>
+        <line x1="720" y1="91" x2="764" y2="91" class="d-line" marker-end="url(#har-demo)"></line>
+        <rect x="768" y="56" width="168" height="70" class="d-box"></rect>
+        <text x="852" y="82" class="d-title">Save</text>
+        <text x="852" y="102" class="d-sub">CSV and a frame</text>
+        <text x="24" y="168" class="d-sub">The log stores the time, the track id, and the punch probability. A one-second cooldown limits repeat saves for the same id.</text>
+      </svg>
+      <figcaption>The demo draws every tracked person. Only a punch above the threshold writes a log row and saves a frame.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'hestia' && after === 1 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 230" role="img" aria-label="Hestia disk scan from mounted volumes to the size cache and storage map">
+        <defs>
+          <marker id="hestia-scan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">Disk scan</text>
+        <rect x="24" y="64" width="160" height="70" class="d-box"></rect>
+        <text x="104" y="94" class="d-title">Volumes</text>
+        <text x="104" y="114" class="d-sub">Mounted disks</text>
+        <line x1="184" y1="99" x2="216" y2="99" class="d-line" marker-end="url(#hestia-scan)"></line>
+        <rect x="220" y="64" width="180" height="70" class="d-box"></rect>
+        <text x="310" y="94" class="d-title">Background walk</text>
+        <text x="310" y="114" class="d-sub">Up to 6 folders at once</text>
+        <line x1="400" y1="99" x2="432" y2="99" class="d-line" marker-end="url(#hestia-scan)"></line>
+        <rect x="436" y="64" width="180" height="70" class="d-box"></rect>
+        <text x="526" y="94" class="d-title">SQLite cache</text>
+        <text x="526" y="114" class="d-sub">Volume UUID and inode</text>
+        <line x1="616" y1="99" x2="648" y2="99" class="d-line" marker-end="url(#hestia-scan)"></line>
+        <rect x="652" y="64" width="140" height="70" class="d-box d-box-strong"></rect>
+        <text x="722" y="94" class="d-title">Map and list</text>
+        <text x="722" y="114" class="d-sub">Folder sizes</text>
+        <line x1="792" y1="99" x2="824" y2="99" class="d-line" marker-end="url(#hestia-scan)"></line>
+        <rect x="828" y="64" width="108" height="70" class="d-box"></rect>
+        <text x="882" y="94" class="d-title">FSEvents</text>
+        <text x="882" y="114" class="d-sub">Later changes</text>
+        <text x="24" y="176" class="d-sub">Folders that cannot be read are listed as skipped. Without Full Disk Access, the scan is marked incomplete.</text>
+        <text x="24" y="200" class="d-sub">After a move to Trash, the removed item is subtracted from the stored sizes.</text>
+      </svg>
+      <figcaption>The scan runs away from the interface and stores folder sizes in SQLite. Folder changes reported by macOS update those stored sizes later.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'hestia' && after === 3 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 250" role="img" aria-label="Hestia removal paths through preview, protected path checks, Trash, and external commands">
+        <defs>
+          <marker id="hestia-trash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1c1c1c"></path>
+          </marker>
+        </defs>
+        <text x="24" y="28" class="d-kicker">Removal</text>
+        <rect x="24" y="56" width="170" height="64" class="d-box"></rect>
+        <text x="109" y="84" class="d-title">Selection</text>
+        <text x="109" y="104" class="d-sub">Map, apps, leftovers</text>
+        <line x1="194" y1="88" x2="226" y2="88" class="d-line" marker-end="url(#hestia-trash)"></line>
+        <rect x="230" y="56" width="170" height="64" class="d-box"></rect>
+        <text x="315" y="84" class="d-title">Preview</text>
+        <text x="315" y="104" class="d-sub">Path, size, reason</text>
+        <line x1="400" y1="88" x2="432" y2="88" class="d-line" marker-end="url(#hestia-trash)"></line>
+        <rect x="436" y="56" width="190" height="64" class="d-box"></rect>
+        <text x="531" y="84" class="d-title">Deletion service</text>
+        <text x="531" y="104" class="d-sub">Check protected paths</text>
+        <line x1="626" y1="88" x2="658" y2="88" class="d-line" marker-end="url(#hestia-trash)"></line>
+        <rect x="662" y="56" width="180" height="64" class="d-box d-box-strong"></rect>
+        <text x="752" y="84" class="d-title">Trash</text>
+        <text x="752" y="104" class="d-sub">Finder can put back</text>
+
+        <rect x="230" y="150" width="170" height="64" class="d-box"></rect>
+        <text x="315" y="178" class="d-title">Homebrew, Docker</text>
+        <text x="315" y="198" class="d-sub">Show the command</text>
+        <line x1="400" y1="182" x2="432" y2="182" class="d-line" marker-end="url(#hestia-trash)"></line>
+        <rect x="436" y="150" width="190" height="64" class="d-box"></rect>
+        <text x="531" y="178" class="d-title">Second confirm</text>
+        <text x="531" y="198" class="d-sub">Permanent removal</text>
+        <line x1="626" y1="182" x2="658" y2="182" class="d-line" marker-end="url(#hestia-trash)"></line>
+        <rect x="662" y="150" width="180" height="64" class="d-box"></rect>
+        <text x="752" y="178" class="d-title">Copy or run</text>
+        <text x="752" y="198" class="d-sub">Outside Trash</text>
+      </svg>
+      <figcaption>Files go to Trash only after a preview and a check against protected paths. Homebrew and Docker commands are shown separately because they remove data permanently.</figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'hestia' && after === 4 && (
+    <figure class="j-figure">
+      <svg viewBox="0 0 960 230" role="img" aria-label="Strict leftover matching rules based on an app bundle identifier">
+        <text x="24" y="28" class="d-kicker">Leftover matching</text>
+        <rect x="24" y="62" width="210" height="110" class="d-box d-box-strong"></rect>
+        <text x="129" y="104" class="d-title">App bundle ID</text>
+        <text x="129" y="128" class="d-sub">Exact match only</text>
+        <line x1="234" y1="117" x2="290" y2="82" class="d-line"></line>
+        <line x1="234" y1="117" x2="290" y2="150" class="d-line"></line>
+        <rect x="290" y="52" width="300" height="60" class="d-box"></rect>
+        <text x="440" y="76" class="d-title">Name equals bundle ID</text>
+        <text x="440" y="96" class="d-sub">ByHost file, team-prefixed container</text>
+        <rect x="290" y="124" width="300" height="60" class="d-box"></rect>
+        <text x="440" y="148" class="d-title">LaunchAgent label</text>
+        <text x="440" y="168" class="d-sub">Installer package, package receipt</text>
+        <line x1="590" y1="82" x2="640" y2="105" class="d-line"></line>
+        <line x1="590" y1="154" x2="640" y2="130" class="d-line"></line>
+        <rect x="640" y="72" width="296" height="92" class="d-box"></rect>
+        <text x="788" y="106" class="d-title">Leftover row</text>
+        <text x="788" y="128" class="d-sub">Shows the rule and bundle ID</text>
+        <text x="24" y="212" class="d-sub">Display-name guesses and partial name matches are not treated as leftovers.</text>
+      </svg>
+      <figcaption>Leftovers are matched by an exact bundle ID or a known path, and each row records why it matched.</figcaption>
+    </figure>
+  )
+}

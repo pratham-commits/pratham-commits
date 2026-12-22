@@ -1,108 +1,193 @@
 ---
-import {
-  readingItems,
-  readingKindBadge,
-  type ReadingKind,
-} from '../data/reading';
-import ReadingTile from './ReadingTile.astro';
+import type { ImageMetadata } from 'astro';
+import { readingItems } from '../data/reading';
 
-const kindOrder: ReadingKind[] = ['paper', 'article', 'book', 'video', 'repo'];
-const filterKinds = kindOrder.filter((kind) =>
-  readingItems.some((item) => item.kind === kind),
-);
+const coverFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/books/*.webp', {
+  eager: true,
+});
 
-const readingNow = readingItems.filter((item) => item.status === 'reading');
-const shelfItems = readingItems.filter((item) => item.status !== 'reading');
+const coverFor = (name?: string) =>
+  name ? coverFiles[`../assets/books/${name}.webp`]?.default : undefined;
+
+const heights = [250, 232, 262, 240, 254, 226, 246];
+const widths = [42, 50, 38, 46, 54, 40, 48];
+
+// Keep each book's previous spine size when the currently-reading books move.
+const sizedItems = readingItems.map((item, originalIndex) => ({ item, originalIndex }));
+const currentItems = sizedItems.filter(({ item }) => item.currentlyReading);
+const otherItems = sizedItems.filter(({ item }) => !item.currentlyReading);
+const shelfEntries = [
+  ...currentItems.map((entry) => ({ type: 'book' as const, ...entry })),
+  ...(currentItems.length && otherItems.length ? [{ type: 'divider' as const }] : []),
+  ...otherItems.map((entry) => ({ type: 'book' as const, ...entry })),
+];
 ---
 
-<div class="reading-shelf">
-  {
-    readingItems.length === 0 ? (
-      <p class="reading-shelf-empty mono">
-        Nothing here yet. Add links in src/data/reading.ts.
-      </p>
-    ) : (
-      <>
+<div class="reading-shelf bookshelf-page">
+  <div class="bookcase">
+    <div class="bookcase-row">
+      <ul class="bookcase-books">
         {
-          filterKinds.map((kind) => (
-            <input
-              type="radio"
-              name="reading-filter"
-              id={`reading-filter-${kind}`}
-              class="reading-filter-input"
-            />
-          ))
-        }
-        <input
-          type="radio"
-          name="reading-filter"
-          id="reading-filter-all"
-          class="reading-filter-input"
-          checked
-        />
+          shelfEntries.map((entry, index) => {
+            if (entry.type === 'divider') {
+              return (
+                <li class="bs-divider">
+                  <span class="bs-divider-line" role="separator" aria-orientation="vertical" aria-label="Currently reading"></span>
+                  <span class="bs-divider-label" aria-hidden="true">currently reading</span>
+                </li>
+              );
+            }
 
-        <div class="reading-filters mono" role="group" aria-label="Filter by type">
-          <label class="reading-filter" for="reading-filter-all">All</label>
-          {
-            filterKinds.map((kind) => (
-              <label class="reading-filter" for={`reading-filter-${kind}`}>
-                {readingKindBadge[kind]}
-              </label>
-            ))
-          }
-        </div>
-
-        <p class="reading-filter-empty mono">Nothing in this category yet.</p>
-
-        <div class="reading-content">
-          <div class="reading-wall">
-            {
-              readingNow.length > 0 ? (
-                <div class="reading-now-band">
-                  <h2 class="reading-now-label mono" id="reading-now-label">
-                    Reading now
-                  </h2>
-                  <ul class="reading-now-row" aria-labelledby="reading-now-label">
-                    {readingNow.map((item) => (
-                      <li>
-                        <ReadingTile item={item} />
-                      </li>
-                    ))}
-                  </ul>
+            const { item, originalIndex } = entry;
+            const coverId = `shelf-cover-${index}`;
+            const height = heights[originalIndex % heights.length];
+            const titleSize = Math.min(13.12, (height - 36) / (item.title.length * 0.72));
+            const cover = coverFor(item.cover);
+            return (
+              <li
+                class:list={['bs-book', { 'is-current': item.currentlyReading }]}
+                data-reading-kind={item.kind}
+                style={`--cloth:${item.cloth ?? '#6b5344'};--spine-ink:${item.ink ?? '#f6f1e6'};--book-h:${height}px;--book-w:${widths[originalIndex % widths.length]}px;--title-size:${titleSize.toFixed(2)}px;`}
+              >
+                <div class="bs-turn">
+                  <button
+                    type="button"
+                    class="bs-spine"
+                    aria-expanded="false"
+                    aria-controls={coverId}
+                    aria-label={`Open cover: ${item.title}${item.currentlyReading ? ', currently reading' : ''}`}
+                  >
+                    <span class="bs-spine-title">{item.title}</span>
+                  </button>
+                  <div class="bs-cover" id={coverId} aria-hidden="true">
+                    {cover ? (
+                      <img
+                        class="bs-cover-image"
+                        data-src={cover.src}
+                        width={cover.width}
+                        height={cover.height}
+                        alt={`Cover of ${item.title}${item.author ? ` by ${item.author}` : ''}`}
+                        decoding="async"
+                      />
+                    ) : (
+                      <div class="bs-cover-inner">
+                        <p class="bs-cover-meta">
+                          <span>BOOK</span>
+                          {item.author ? <span>{item.author}</span> : null}
+                        </p>
+                        <h2 class="bs-cover-title">{item.title}</h2>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              ) : null
-            }
-            {
-              shelfItems.length > 0 ? (
-                <ul class="reading-masonry">
-                  {shelfItems.map((item) => (
-                    <li>
-                      <ReadingTile item={item} />
-                    </li>
-                  ))}
-                </ul>
-              ) : null
-            }
-          </div>
-        </div>
-      </>
-    )
-  }
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </div>
 </div>
 
 <script>
-  import { initReadingFilterDeselect } from '../scripts/reading-filter-deselect.js';
-  import { initReadingMasonry } from '../scripts/reading-masonry.js';
+  const shelf = document.querySelector('.bookshelf-page');
 
-  const run = () => {
-    const shelf = document.querySelector('.reading-shelf');
-    initReadingFilterDeselect(shelf);
-    initReadingMasonry(shelf);
-  };
+  if (shelf instanceof HTMLElement) {
+    const books = [...shelf.querySelectorAll<HTMLElement>('.bs-book')];
+    const bookcase = shelf.querySelector<HTMLElement>('.bookcase');
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', run, { once: true });
-  } else {
-    run();
+    const loadCover = (book: HTMLElement) => {
+      const image = book.querySelector<HTMLImageElement>('img.bs-cover-image[data-src]');
+      const source = image?.dataset.src;
+      if (!image || !source) return;
+      image.src = source;
+      image.removeAttribute('data-src');
+    };
+
+    const setOpen = (book: HTMLElement, open: boolean) => {
+      if (open) loadCover(book);
+      book.classList.toggle('is-open', open);
+      book.style.setProperty('--cover-shift', '0px');
+      if (open && bookcase) {
+        const cover = book.querySelector<HTMLElement>('.bs-cover');
+        const coverWidth = cover ? parseFloat(getComputedStyle(cover).width) : 196;
+        const caseBox = bookcase.getBoundingClientRect();
+        const bookLeft = book.getBoundingClientRect().left;
+        const rightLimit = caseBox.right - 12;
+        const leftLimit = caseBox.left + 12;
+        let shift = Math.min(0, rightLimit - (bookLeft + coverWidth));
+        if (bookLeft + shift < leftLimit) shift = leftLimit - bookLeft;
+        book.style.setProperty('--cover-shift', `${shift}px`);
+      }
+      const spine = book.querySelector<HTMLButtonElement>('.bs-spine');
+      const cover = book.querySelector<HTMLElement>('.bs-cover');
+      spine?.setAttribute('aria-expanded', String(open));
+      cover?.setAttribute('aria-hidden', String(!open));
+      if (cover) cover.inert = !open;
+    };
+
+    const closeAll = (except?: HTMLElement) => {
+      books.forEach((book) => {
+        if (book !== except) setOpen(book, false);
+      });
+    };
+
+    const openBook = () => books.find((book) => book.classList.contains('is-open'));
+
+    books.forEach((book) => {
+      setOpen(book, false);
+      const spine = book.querySelector('.bs-spine');
+      spine?.addEventListener('pointerenter', () => loadCover(book));
+      spine?.addEventListener('focus', () => loadCover(book));
+      spine?.addEventListener('click', () => {
+        const open = !book.classList.contains('is-open');
+        closeAll(book);
+        setOpen(book, open);
+      });
+    });
+
+    // The turned cover is drawn with a 3D transform, so pointer hit-testing
+    // does not land on it. Use the cover's on-screen rectangle instead.
+    document.addEventListener(
+      'click',
+      (event) => {
+        const current = openBook();
+        if (!current) return;
+
+        const target = event.target;
+        const spine = target instanceof Element ? target.closest('.bs-spine') : null;
+
+        const cover = current.querySelector<HTMLElement>('.bs-cover');
+        const rect = cover?.getBoundingClientRect();
+        const insideCover =
+          !!rect &&
+          event.clientX >= rect.left &&
+          event.clientX <= rect.right &&
+          event.clientY >= rect.top &&
+          event.clientY <= rect.bottom;
+
+        if (!insideCover && spine && !current.contains(spine)) return;
+
+        const onAnotherControl =
+          target instanceof Element && !!target.closest('a, button') && !insideCover;
+
+        if (insideCover) {
+          event.preventDefault();
+          event.stopPropagation();
+          setOpen(current, false);
+          current.querySelector<HTMLButtonElement>('.bs-spine')?.focus({ preventScroll: true });
+        } else if (!onAnotherControl && !(spine && current.contains(spine))) {
+          setOpen(current, false);
+        }
+      },
+      true,
+    );
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const current = openBook();
+      closeAll();
+      current?.querySelector<HTMLButtonElement>('.bs-spine')?.focus({ preventScroll: true });
+    });
   }
 </script>

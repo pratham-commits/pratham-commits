@@ -1,34 +1,33 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import AsciiHero from '../components/AsciiHero.astro';
-import Nav from '../components/Nav.astro';
 import ReadingShelf from '../components/ReadingShelf.astro';
+import SiteNav from '../components/SiteNav.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 import { readingPage } from '../data/reading';
+import '../styles/newspaper.css';
 ---
 
 <BaseLayout title={readingPage.documentTitle} description={readingPage.description}>
-  <AsciiHero />
-  <Nav
-    name={site.navName}
-    availability={site.availability}
-    resumeHref={site.resume.href}
-    currentPage="exploring"
-  />
-  <main class="reading-page">
-    <section class="section reading-page-shell">
-      <header class="reading-page-header">
-        <h1 class="reading-page-title">{readingPage.title}</h1>
-        <p class="reading-page-intro">{readingPage.intro}</p>
+  <main class="paper">
+    <div class="journal">
+      <header class="j-bar">
+        <a class="j-brand" href="/">{site.name}</a>
+        <SiteNav current="shelf" />
       </header>
-      <ReadingShelf />
-    </section>
+
+      <section class="j-block shelf-block">
+        <header class="j-rule">
+          <h1>shelf</h1>
+        </header>
+        <ReadingShelf />
+      </section>
+    </div>
+    <Footer
+      name={site.name}
+      siteUrl={Astro.site?.href.replace(/\/$/, '') ?? ''}
+      resumeHref={site.resume.href}
+      resumeLabel={site.resume.label}
+    />
   </main>
-  <Footer
-    name={site.name}
-    siteUrl={Astro.site?.href.replace(/\/$/, '') ?? ''}
-    resumeHref={site.resume.href}
-    resumeLabel={site.resume.label}
-  />
 </BaseLayout>

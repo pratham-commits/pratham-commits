@@ -1,0 +1,333 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+import {
+  getNowPlaying,
+  getVisiblePlaylists,
+  getRecentlyPlayed,
+  getTopTracks,
+  isSpotifyConnected,
+  type NowPlaying,
+  type Playlist,
+  type Song,
+} from '../lib/spotify';
+import '../styles/newspaper.css';
+
+export const prerender = false;
+
+const connected = await isSpotifyConnected();
+
+let now: NowPlaying = { playing: false, song: null, progressMs: 0 };
+let playlists: Playlist[] = [];
+let recent: Song[] = [];
+let top: Song[] = [];
+let failed = false;
+
+if (connected) {
+  const results = await Promise.allSettled([
+    getNowPlaying(),
+    getVisiblePlaylists(),
+    getRecentlyPlayed(8),
+    getTopTracks(6),
+  ]);
+  if (results[0].status === 'fulfilled') now = results[0].value;
+  if (results[1].status === 'fulfilled') playlists = results[1].value;
+  if (results[2].status === 'fulfilled') recent = results[2].value;
+  if (results[3].status === 'fulfilled') top = results[3].value;
+  failed = results.some((result) => result.status === 'rejected');
+}
+
+const formatTime = (ms: number) => {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+};
+
+const playedLabel = (iso?: string) => {
+  if (!iso) return '';
+  return new Intl.DateTimeFormat('en-IN', {
+    hour: 'numeric',
+    minute: '2-digit',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'Asia/Kolkata',
+  }).format(new Date(iso));
+};
+
+const progress = now.song?.durationMs
+  ? Math.min(100, Math.round((now.progressMs / now.song.durationMs) * 100))
+  : 0;
+---
+
+<BaseLayout
+  title="Songs · Pratham Shah"
+  description="What Pratham Shah is listening to, and the public Spotify playlists on rotation."
+>
+  <main class="paper">
+    <div class="journal songs-page">
+      <header class="j-bar">
+        <a class="j-brand" href="/">{site.name}</a>
+        <SiteNav current="songs" />
+      </header>
+
+      <section class="j-block songs-block">
+        <header class="j-rule">
+          <h1>songs</h1>
+        </header>
+
+        {
+          !connected ? (
+            <div class="songs-empty">
+              <p>Spotify is not connected yet.</p>
+              {import.meta.env.DEV && (
+                <p>
+                  <a href="/api/spotify/login">Connect Spotify</a>
+                </p>
+              )}
+            </div>
+          ) : (
+            <>
+              <section class="songs-now" aria-labelledby="now-heading" data-now-playing>
+                <div class="songs-now-art">
+                  <div class="songs-vinyl" aria-hidden="true"></div>
+                  {now.song?.image ? (
+                    <img
+                      src={now.song.image}
+                      alt={now.song.album ? `${now.song.album} album cover` : ''}
+                      width="300"
+                      height="300"
+                      decoding="async"
+                      data-now-image
+                    />
+                  ) : (
+                    <div class="songs-art-blank" data-now-image-blank></div>
+                  )}
+                </div>
+
+                <div class="songs-now-copy">
+                  <p class="songs-status" data-now-status>
+                    <span class:list={['songs-eq', { 'is-live': now.playing }]} aria-hidden="true">
+                      <i></i><i></i><i></i><i></i>
+                    </span>
+                    <span id="now-heading" data-now-label>
+                      {now.playing ? 'Now playing' : now.song ? 'Last played' : 'Nothing playing'}
+                    </span>
+                  </p>
+
+                  {now.song ? (
+                    <>
+                      <h2 class="songs-now-title">
+                        <a href={now.song.url} target="_blank" rel="noreferrer" data-now-title>
+                          {now.song.name}
+                        </a>
+                      </h2>
+                      <p class="songs-now-artist" data-now-artist>{now.song.artists.join(', ')}</p>
+                      <p class="songs-now-album" data-now-album>{now.song.album}</p>
+                    </>
+                  ) : (
+                    <>
+                      <h2 class="songs-now-title"><a href="#" data-now-title hidden></a></h2>
+                      <p class="songs-now-artist" data-now-artist></p>
+                      <p class="songs-now-album" data-now-album></p>
+                    </>
+                  )}
+
+                  <div class:list={['songs-progress', { 'is-hidden': !now.playing }]} data-now-progress-wrap>
+                    <span data-now-elapsed>{formatTime(now.progressMs)}</span>
+                    <span class="songs-progress-track" aria-hidden="true">
+                      <span style={`width: ${progress}%`} data-now-progress></span>
+                    </span>
+                    <span data-now-duration>{formatTime(now.song?.durationMs ?? 0)}</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="songs-section" aria-labelledby="playlists-heading">
+                <header class="j-rule songs-subrule">
+                  <h2 id="playlists-heading">playlists</h2>
+                  {playlists.length > 0 && <span>{playlists.length}</span>}
+                </header>
+                {playlists.length > 0 ? (
+                  <ul class="songs-playlists">
+                    {playlists.map((playlist, index) => (
+                      <li>
+                        <a href={playlist.url} target="_blank" rel="noreferrer">
+                          <span class="songs-sleeve">
+                            <span class="songs-sleeve-index">{String(index + 1).padStart(2, '0')}</span>
+                            {playlist.image ? (
+                              <img
+                                src={playlist.image}
+                                alt=""
+                                width="300"
+                                height="300"
+                                loading="lazy"
+                                decoding="async"
+                              />
+                            ) : (
+                              <span class="songs-art-blank"></span>
+                            )}
+                          </span>
+                          <span class="songs-playlist-name">{playlist.name}</span>
+                          <span class="songs-playlist-meta">
+                            {playlist.tracks} {playlist.tracks === 1 ? 'song' : 'songs'}
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p class="songs-empty">{failed ? 'Playlists could not be loaded right now.' : 'No public playlists yet.'}</p>
+                )}
+              </section>
+
+              <div class="songs-columns">
+                <section class="songs-section" aria-labelledby="recent-heading">
+                  <header class="j-rule songs-subrule">
+                    <h2 id="recent-heading">recently played</h2>
+                  </header>
+                  {recent.length > 0 ? (
+                    <ol class="songs-list">
+                      {recent.map((song, index) => (
+                        <li>
+                          <a href={song.url} target="_blank" rel="noreferrer">
+                            <span class="songs-list-no">{String(index + 1).padStart(2, '0')}</span>
+                            {song.imageSmall ? (
+                              <img src={song.imageSmall} alt="" width="48" height="48" loading="lazy" decoding="async" />
+                            ) : (
+                              <span class="songs-art-blank"></span>
+                            )}
+                            <span class="songs-list-copy">
+                              <span class="songs-list-title">{song.name}</span>
+                              <span class="songs-list-artist">{song.artists.join(', ')}</span>
+                            </span>
+                            <span class="songs-list-time">{playedLabel(song.playedAt)}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <p class="songs-empty">Nothing played recently.</p>
+                  )}
+                </section>
+
+                <section class="songs-section" aria-labelledby="top-heading">
+                  <header class="j-rule songs-subrule">
+                    <h2 id="top-heading">on repeat</h2>
+                  </header>
+                  {top.length > 0 ? (
+                    <ol class="songs-list">
+                      {top.map((song, index) => (
+                        <li>
+                          <a href={song.url} target="_blank" rel="noreferrer">
+                            <span class="songs-list-no">{String(index + 1).padStart(2, '0')}</span>
+                            {song.imageSmall ? (
+                              <img src={song.imageSmall} alt="" width="48" height="48" loading="lazy" decoding="async" />
+                            ) : (
+                              <span class="songs-art-blank"></span>
+                            )}
+                            <span class="songs-list-copy">
+                              <span class="songs-list-title">{song.name}</span>
+                              <span class="songs-list-artist">{song.artists.join(', ')}</span>
+                            </span>
+                            <span class="songs-list-time">{formatTime(song.durationMs)}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <p class="songs-empty">Top tracks will appear here.</p>
+                  )}
+                </section>
+              </div>
+            </>
+          )
+        }
+      </section>
+    </div>
+    <Footer
+      name={site.name}
+      siteUrl={Astro.site?.href.replace(/\/$/, '') ?? ''}
+      resumeHref={site.resume.href}
+      resumeLabel={site.resume.label}
+    />
+  </main>
+</BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-now-playing]');
+
+  if (root) {
+    const formatTime = (ms: number) => {
+      const total = Math.max(0, Math.floor(ms / 1000));
+      return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+    };
+
+    type Song = {
+      name: string;
+      artists: string[];
+      album: string;
+      image: string | null;
+      durationMs: number;
+      url: string;
+    };
+
+    const update = async () => {
+      if (document.hidden) return;
+      try {
+        const response = await fetch('/api/spotify/now-playing');
+        if (!response.ok) return;
+        const data = (await response.json()) as {
+          connected: boolean;
+          playing: boolean;
+          song: Song | null;
+          progressMs: number;
+        };
+        if (!data.connected || !data.song) return;
+
+        const label = root.querySelector<HTMLElement>('[data-now-label]');
+        const eq = root.querySelector<HTMLElement>('.songs-eq');
+        const title = root.querySelector<HTMLAnchorElement>('[data-now-title]');
+        const artist = root.querySelector<HTMLElement>('[data-now-artist]');
+        const album = root.querySelector<HTMLElement>('[data-now-album]');
+        const image = root.querySelector<HTMLImageElement>('img[data-now-image]');
+        const progressWrap = root.querySelector<HTMLElement>('[data-now-progress-wrap]');
+        const progress = root.querySelector<HTMLElement>('[data-now-progress]');
+        const elapsed = root.querySelector<HTMLElement>('[data-now-elapsed]');
+        const duration = root.querySelector<HTMLElement>('[data-now-duration]');
+
+        if (label) label.textContent = data.playing ? 'Now playing' : 'Last played';
+        eq?.classList.toggle('is-live', data.playing);
+        root.classList.toggle('is-playing', data.playing);
+        if (title) {
+          title.hidden = false;
+          title.textContent = data.song.name;
+          title.href = data.song.url;
+        }
+        if (artist) artist.textContent = data.song.artists.join(', ');
+        if (album) album.textContent = data.song.album;
+        if (image && data.song.image && image.getAttribute('src') !== data.song.image) {
+          image.src = data.song.image;
+          image.alt = data.song.album ? `${data.song.album} album cover` : '';
+        }
+        progressWrap?.classList.toggle('is-hidden', !data.playing);
+        if (progress && data.song.durationMs) {
+          progress.style.width = `${Math.min(100, (data.progressMs / data.song.durationMs) * 100)}%`;
+        }
+        if (elapsed) elapsed.textContent = formatTime(data.progressMs);
+        if (duration) duration.textContent = formatTime(data.song.durationMs);
+      } catch {
+        // Keep the server-rendered track if the update fails.
+      }
+    };
+
+    root.classList.toggle(
+      'is-playing',
+      Boolean(root.querySelector('.songs-eq.is-live')),
+    );
+    window.setInterval(update, 30_000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) update();
+    });
+  }
+</script>

@@ -1,4 +1,8 @@
-# THEME.md — ASCII Developer Portfolio (aino.agency style)
+# THEME.md — Ledger (newspaper editorial)
+
+The live site is a dense newspaper, not the earlier ASCII portfolio.
+
+**Masthead:** Fraunces. **Body:** Newsreader, set small, tight, and justified. **Labels:** Schibsted Grotesk, uppercase. Paper `#f3efe6`, ink `#1c140c`. No illustration in the hero. Sections stay the same.
 
 Design brief for building/extending this site. Reference: aino.agency (Awwwards SOTD, May 20 2026)(https://www.awwwards.com/sites/aino-agency#typography).
  Core concept: **text as the medium** — ASCII, morphing type, and monospace labels carry all the visual weight. Gallery-meets-terminal. Minimal, editorial, high-contrast. Ship lean (reference is ~30kb vanilla JS — no heavy frameworks for the effect).

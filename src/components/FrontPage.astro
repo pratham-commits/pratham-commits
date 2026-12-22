@@ -1,0 +1,323 @@
+---
+import SocialIcon from './SocialIcon.astro';
+import SiteNav from './SiteNav.astro';
+import heroCat from '../assets/hero-cat.webp';
+import heroCatDepth from '../assets/hero-cat-depth.png';
+import coverVaani from '../assets/covers/vaani.webp';
+import coverMetered from '../assets/covers/metered.webp';
+import coverLuckystonks from '../assets/covers/luckystonks.webp';
+import coverPikd from '../assets/covers/pikd.webp';
+import coverReflectReads from '../assets/covers/reflect-reads.webp';
+import coverHestia from '../assets/covers/hestia.webp';
+import { site } from '../data/site';
+
+const order = ['vaani', 'metered', 'luckystonks', 'pikd', 'reflect-reads', 'hestia'];
+const covers: Record<string, typeof coverVaani | undefined> = {
+  vaani: coverVaani,
+  metered: coverMetered,
+  luckystonks: coverLuckystonks,
+  pikd: coverPikd,
+  'reflect-reads': coverReflectReads,
+  hestia: coverHestia,
+};
+const featured = order
+  .map((slug) => site.projects.find((project) => project.slug === slug))
+  .filter((project) => project != null);
+const links = [...site.contact, ...site.elsewhere];
+const blink = site.experience[0];
+---
+
+<div class="journal">
+  <header class="j-bar">
+    <a class="j-brand" href="#top">{site.name}</a>
+    <SiteNav home="" />
+  </header>
+
+  <section class="j-hello" id="top">
+    <p class="j-hi">hi</p>
+    <div class="j-hero-photo" data-hero-parallax data-depth={heroCatDepth.src}>
+      <img
+        src={heroCat.src}
+        alt="Cat wearing headphones"
+        width="640"
+        height="640"
+      />
+      <canvas class="j-hero-canvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="j-letter">
+      <p>{site.about}</p>
+      <p>Dev += Research</p>
+    </div>
+  </section>
+
+  <section class="j-block" id="work">
+    <header class="j-rule">
+      <h2>built</h2>
+    </header>
+    <div class="j-cards">
+      {
+        featured.map((project, index) => (
+          <article class="j-card">
+            <a class="j-card-open" href={`/work/${project.slug}`}>
+              <div class="j-card-pin" aria-hidden="true">
+                <svg viewBox="0 0 32 56" width="20" height="34">
+                  <path
+                    d="M16 4c-5.2 0-8.5 3.4-8.5 8.2v24.2c0 6.4 4.6 11.2 10.6 11.2 5.8 0 10.4-4.6 10.4-10.6V16.2c0-3.8-2.8-6.4-6.2-6.4-3.2 0-5.8 2.6-5.8 6v18.4c0 1.8 1.4 3.2 3.2 3.2s3.2-1.4 3.2-3.2V18"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+              <div class={`j-card-sheet j-card-sheet-${project.slug}`}>
+                {
+                  covers[project.slug] ? (
+                    <img
+                      src={covers[project.slug]!.src}
+                      alt=""
+                      width={covers[project.slug]!.width}
+                      height={covers[project.slug]!.height}
+                    />
+                  ) : (
+                    <span class="j-card-sheet-empty" aria-hidden="true"></span>
+                  )
+                }
+              </div>
+              <div class="j-card-copy">
+                <span>{index + 1}</span>
+                <strong>{project.title}</strong>
+                <em>{project.poster}</em>
+              </div>
+              <p>{project.description}</p>
+            </a>
+            <div class="j-card-links">
+              <a
+                href={project.href}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${project.title} on GitHub`}
+              >
+                <SocialIcon icon="github" />
+              </a>
+              {
+                project.demo ? (
+                  <a
+                    class={project.slug === 'vaani' ? 'j-card-hf' : undefined}
+                    href={project.demo}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={
+                      project.slug === 'vaani'
+                        ? `${project.title} weights on Hugging Face`
+                        : `${project.title} live site`
+                    }
+                  >
+                    <SocialIcon icon={project.slug === 'vaani' ? 'huggingface' : 'website'} />
+                  </a>
+                ) : null
+              }
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="j-block" id="experience">
+    <header class="j-rule">
+      <h2>experience</h2>
+    </header>
+    {
+      blink ? (
+        <article class="j-entry">
+          <p class="j-entry-meta">{blink.dates}</p>
+          <div>
+            <h3>{blink.company}</h3>
+            <p class="j-entry-role">{blink.role}</p>
+            <ul>
+              {blink.highlights.map((line) => (
+                <li>{line}</li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ) : null
+    }
+  </section>
+
+  <section class="j-block" id="research">
+    <header class="j-rule">
+      <h2>research</h2>
+    </header>
+    <ul class="j-rows">
+      {
+        site.researchProjects.map((entry) => (
+          <li>
+            {
+              entry.slug && entry.href ? (
+                <div class="j-row-static j-row-research">
+                  <span>{entry.meta}</span>
+                  <a href={`/work/${entry.slug}`}>
+                    <strong>{entry.title}</strong>
+                  </a>
+                  <a
+                    href={entry.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`${entry.title} on GitHub`}
+                  >GitHub</a>
+                </div>
+              ) : entry.href ? (
+                <a href={entry.href} target="_blank" rel="noreferrer">
+                  <span>{entry.meta}</span>
+                  <strong>{entry.title}</strong>
+                  <em>{(entry.linkLabel ?? 'Note').replace('↗', '').trim()}</em>
+                </a>
+              ) : (
+                <div class="j-row-static">
+                  <span>{entry.meta}</span>
+                  <strong>{entry.title}</strong>
+                </div>
+              )
+            }
+            <p>{entry.description}</p>
+          </li>
+        ))
+      }
+      {
+        site.publications.map((item) => (
+          <li>
+            <a href={item.href} target="_blank" rel="noreferrer">
+              <span>{item.venue}</span>
+              <strong>{item.title}</strong>
+              <em>Paper</em>
+            </a>
+            {item.note ? <p>{item.note}</p> : null}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="j-block" id="also">
+    <header class="j-rule">
+      <h2>also built</h2>
+    </header>
+    <p class="j-note">{site.sideReposIntro}</p>
+    <ul class="j-rows">
+      {
+        site.sideRepos.map((repo) => (
+          <li>
+            <div class="j-row-static j-row-plain">
+              <strong>
+                <a href={repo.demo ?? repo.href} target="_blank" rel="noreferrer">
+                  {repo.title}
+                </a>
+              </strong>
+              <span class="j-row-actions">
+                <a href={repo.href} target="_blank" rel="noreferrer">Code</a>
+                {repo.demo ? (
+                  <a href={repo.demo} target="_blank" rel="noreferrer">Open</a>
+                ) : null}
+              </span>
+            </div>
+            <p>{repo.description}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="j-block" id="opensource">
+    <header class="j-rule">
+      <h2>open source</h2>
+    </header>
+    <ul class="j-rows">
+      {
+        site.openSourceContributions.map((item) => (
+          <li>
+            <a href={item.href} target="_blank" rel="noreferrer">
+              <span>{item.repo}</span>
+              <strong>{item.title}</strong>
+              <em>PR</em>
+            </a>
+            <p>{item.description}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="j-block" id="articles">
+    <header class="j-rule">
+      <h2>articles</h2>
+    </header>
+    <ul class="j-rows">
+      {
+        site.writing.map((item) => (
+          <li>
+            <a href={item.href} target="_blank" rel="noreferrer">
+              <span>{item.venue}</span>
+              <strong>{item.title}</strong>
+              <em>Read</em>
+            </a>
+            <p>{item.description}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <footer class="j-foot" id="record">
+    <div>
+      <h2>Contact</h2>
+      <ul class="j-icons">
+        {
+          links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                target={link.href.startsWith('mailto:') ? undefined : '_blank'}
+                rel="noreferrer"
+                aria-label={link.label.replace(' Pratham Shah', '')}
+              >
+                <SocialIcon icon={link.icon} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div>
+      <h2>Record</h2>
+      {
+        site.education.map((entry) => (
+          <p>
+            <strong>{entry.school}</strong>
+            {entry.degree}. {entry.dates}.{entry.meta ? ` ${entry.meta}.` : ''}
+            {entry.status === 'in_progress' ? ' In progress.' : ''}
+          </p>
+        ))
+      }
+    </div>
+  </footer>
+</div>
+
+<script>
+  const root = document.querySelector('[data-hero-parallax]');
+  const allow =
+    window.matchMedia('(pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (root instanceof HTMLElement && allow) {
+    const start = () => {
+      import('../scripts/hero-parallax.js').then((mod) => mod.initHeroParallax(root));
+    };
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(start, { timeout: 1200 });
+    } else {
+      window.addEventListener('load', start, { once: true });
+    }
+  }
+</script>

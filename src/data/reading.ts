@@ -1,186 +1,106 @@
 // ---------------------------------------------------------------------------
-// Reading shelf: articles, videos, repos, papers you recommend.
-// Edit this file to add links; they show on /reading (Pinterest-style masonry).
+// Bookshelf on /exploring. Books are listed left to right, in the order of
+// the shelf photos.
 // ---------------------------------------------------------------------------
 
 export type ReadingKind = 'article' | 'video' | 'repo' | 'paper' | 'book';
 
 export type ReadingStatus = 'reading' | 'finished' | 'queued';
 
-/** Tile height in the masonry wall: omit for stable auto “random” sizing. */
 export type ReadingTileSize = 's' | 'm' | 'l' | 'xl';
 
 export interface ReadingItem {
   title: string;
-  href: string;
+  href?: string;
   kind: ReadingKind;
-  /** Optional one-line why it’s worth your time */
+  author?: string;
   note?: string;
   status?: ReadingStatus;
   size?: ReadingTileSize;
+  /** Spine colour, taken from the book. */
+  cloth?: string;
+  /** Spine lettering colour. */
+  ink?: string;
+  /** File name of the published front cover in src/assets/books. */
+  cover?: string;
+  /** Placed at the start of the shelf, before the currently-reading divider. */
+  currentlyReading?: boolean;
 }
 
 export const readingPage = {
   title: 'Shelf',
-  /** Page <title> suffix */
   documentTitle: 'Shelf · Pratham Shah',
-  description:
-    'Articles, videos, repos, and papers on my shelf: finished, queued, and reading now.',
-  intro:
-    'Articles, videos, repos, and papers I recommend: a running list, not a ranked catalog.',
+  description: 'Books on my shelf.',
+  intro: 'Books on my shelf.',
 } as const;
 
-/**
- * Add entries here: order is pin order in the masonry wall.
- *
- * Fields:
- * - kind → label on tile (PAPER, ARTICLE, …)
- * - status → optional: reading | finished | queued
- * - size → optional: s | m | l | xl (skip for auto “random” height)
- * - note → optional blurb (shown on m/l/xl tiles)
- */
+const book = (
+  title: string,
+  author: string,
+  cloth: string,
+  ink: string,
+  cover: string,
+  currentlyReading = false,
+): ReadingItem => ({
+  title,
+  author,
+  kind: 'book',
+  cloth,
+  ink,
+  cover,
+  currentlyReading,
+});
+
 export const readingItems: ReadingItem[] = [
-  {
-    title: 'Attention Is All You Need',
-    href: 'https://arxiv.org/abs/1706.03762',
-    kind: 'paper',
-    status: 'finished',
-    size: 'xl',
-    note: 'The transformer paper. Still the clearest mental model for why modern LLM stacks look the way they do.',
-  },
-  {
-    title: '3Blue1Brown: But what is a neural network?',
-    href: 'https://www.youtube.com/watch?v=aircAruvnKk',
-    kind: 'video',
-    status: 'finished',
-    size: 'l',
-    note: 'Best intuition-first intro before you touch backprop math.',
-  },
-  {
-    title: 'Karpathy: Let’s build GPT',
-    href: 'https://www.youtube.com/watch?v=kCc8FMFcVNk',
-    kind: 'video',
-    status: 'reading',
-    size: 'xl',
-    note: 'Build a tiny GPT from scratch in an afternoon. Pairs well with your Vanilla Transformer repo.',
-  },
-  {
-    title: 'The Missing Semester of Your CS Education',
-    href: 'https://missing.csail.mit.edu/',
-    kind: 'article',
-    status: 'finished',
-    note: 'Shell, git, vim, debugging: dense and practical.',
-  },
-  {
-    title: 'Designing Data-Intensive Applications',
-    href: 'https://dataintensive.net/',
-    kind: 'book',
-    status: 'reading',
-    size: 'l',
-    note: 'Slow read, but the storage/replication chapters stick forever.',
-  },
-  {
-    title: 'QLoRA: Efficient Finetuning of Quantized LLMs',
-    href: 'https://arxiv.org/abs/2305.14314',
-    kind: 'paper',
-    status: 'reading',
-    size: 'm',
-    note: 'Quantized LoRA adapters: fine-tune big models on a single GPU without full-weight copies.',
-  },
-  {
-    title: 'Neural Machine Translation by Jointly Learning to Align and Translate',
-    href: 'https://arxiv.org/abs/1409.0473',
-    kind: 'paper',
-    status: 'finished',
-    size: 'l',
-    note: 'Attention before transformers: align-and-translate with a soft search over source states.',
-  },
-  {
-    title: 'Sequence to Sequence Learning with Neural Networks',
-    href: 'https://arxiv.org/abs/1409.3215',
-    kind: 'paper',
-    status: 'finished',
-    size: 'm',
-    note: 'Classic seq2seq with LSTMs: the baseline story before attention took over.',
-  },
-  {
-    title: 'Universal Language Model Fine-tuning for Text Classification',
-    href: 'https://arxiv.org/abs/1801.06146',
-    kind: 'paper',
-    status: 'finished',
-    size: 'm',
-    note: 'ULMFiT: pretrain a language model, then fine-tune with discriminative rates and slanted triangular schedules.',
-  },
-  {
-    title: 'Paul Graham: How to Do Great Work',
-    href: 'http://paulgraham.com/greatwork.html',
-    kind: 'article',
-    status: 'queued',
-    size: 's',
-  },
-  {
-    title: 'Anthropic: Core Views on AI Safety',
-    href: 'https://www.anthropic.com/news/core-views-on-ai-safety',
-    kind: 'article',
-    status: 'queued',
-    size: 'm',
-    note: 'Useful framing when you are explaining RLHF work on a resume.',
-  },
-  {
-    title: 'Streamlit docs',
-    href: 'https://docs.streamlit.io/',
-    kind: 'article',
-    status: 'finished',
-    note: 'Quick reference when shipping ML demos with Streamlit.',
-  },
-  {
-    title: 'Neural Networks: Zero to Hero (playlist)',
-    href: 'https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI05v9XExfu0DnlPxf-bH0',
-    kind: 'video',
-    status: 'queued',
-    note: 'Karpathy playlist: watch in order if you want the full arc.',
-  },
-  {
-    title: 'Chinchilla: training compute optimal models',
-    href: 'https://arxiv.org/abs/2203.15556',
-    kind: 'paper',
-    status: 'queued',
-    size: 'l',
-    note: 'Why “bigger is always better” stopped being the whole story.',
-  },
-  {
-    title: 'The Pragmatic Programmer',
-    href: 'https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/',
-    kind: 'book',
-    status: 'finished',
-    note: 'Classic craft book: DRY, tracer bullets, rubber ducking.',
-  },
-  {
-    title: 'Vercel: Astro deployment guide',
-    href: 'https://vercel.com/docs/frameworks/astro',
-    kind: 'article',
-    status: 'finished',
-    size: 's',
-  },
-  {
-    title: 'Andrej Karpathy: State of GPT',
-    href: 'https://www.youtube.com/watch?v=bZQun8Y4L2A',
-    kind: 'video',
-    status: 'finished',
-    size: 'm',
-    note: 'Broad survey talk: good before diving into a new architecture paper.',
-  },
-  {
-    title: 'RLHF: InstructGPT paper',
-    href: 'https://arxiv.org/abs/2203.02155',
-    kind: 'paper',
-    status: 'reading',
-    size: 'm',
-    note: 'The InstructGPT paper: SFT plus human preference ranking, the blueprint behind chat-model alignment.',
-  },
+  // First shelf photo
+  book('The Bhagavad Gita', 'Mahatma Gandhi', '#f3f1ea', '#1c1c1c', 'bhagavad-gita'),
+  book('Mahabharata Unravelled', 'Ami Ganatra', '#efeae2', '#6a3a32', 'mahabharata-unravelled'),
+  book('Atomic Habits', 'James Clear', '#f4f1e8', '#8a7434', 'atomic-habits'),
+  book('The Courage to Be Disliked', 'Ichiro Kishimi and Fumitake Koga', '#f2eee6', '#a33a32', 'courage-to-be-disliked'),
+  book('Stop Overthinking', 'Nick Trenton', '#d23b32', '#f6f1e6', 'stop-overthinking'),
+  book('The Ikigai Journey', 'Héctor García and Francesc Miralles', '#d9c6d6', '#2c2a32', 'ikigai-journey'),
+  book('Thinking, Fast and Slow', 'Daniel Kahneman', '#f7f5ef', '#1c1c1c', 'thinking-fast-and-slow'),
+  book('Before You Say Goodbye', 'Toshikazu Kawaguchi', '#d7b7cf', '#2a2430', 'before-you-say-goodbye'),
+  book('Before Your Memory Fades', 'Toshikazu Kawaguchi', '#2d4f9a', '#f6f1e6', 'before-your-memory-fades'),
+  book('Before the Coffee Gets Cold', 'Toshikazu Kawaguchi', '#e2b15a', '#3a2a18', 'before-the-coffee-gets-cold'),
+  book('Before the Coffee Gets Cold', 'Toshikazu Kawaguchi', '#3f8f86', '#f6f1e6', 'before-the-coffee-gets-cold'),
+  book('The Alchemist', 'Paulo Coelho', '#c63b32', '#f6f1e6', 'the-alchemist'),
+  book('The Next Person You Meet in Heaven', 'Mitch Albom', '#efe8d4', '#2a2a2a', 'next-person-heaven'),
+  book('Tuesdays with Morrie', 'Mitch Albom', '#b43a4a', '#f6f1e6', 'tuesdays-with-morrie'),
+  book('One More Day', 'Mitch Albom', '#3d4568', '#f6f1e6', 'one-more-day'),
+  book('The First Phone Call from Heaven', 'Mitch Albom', '#1d2c4e', '#f6f1e6', 'first-phone-call'),
+  book('Word Power Made Easy', 'Norman Lewis', '#b3262c', '#f6f1e6', 'word-power'),
+
+  // Rick Riordan shelf
+  book('The Lightning Thief', 'Rick Riordan', '#1c2430', '#f6f1e6', 'lightning-thief'),
+  book('The Sea of Monsters', 'Rick Riordan', '#24384a', '#f6f1e6', 'sea-of-monsters'),
+  book('The Titan’s Curse', 'Rick Riordan', '#6a2a22', '#f6f1e6', 'titans-curse'),
+  book('The Battle of the Labyrinth', 'Rick Riordan', '#2b2522', '#f6f1e6', 'battle-labyrinth'),
+  book('The Last Olympian', 'Rick Riordan', '#d7a13a', '#2c2414', 'last-olympian'),
+  book('The Chalice of the Gods', 'Rick Riordan', '#24304a', '#f6f1e6', 'chalice-gods'),
+  book('Wrath of the Triple Goddess', 'Rick Riordan', '#4a2a5c', '#f6f1e6', 'wrath-triple-goddess'),
+  book('The Lost Hero', 'Rick Riordan', '#3f6f78', '#f6f1e6', 'lost-hero'),
+  book('The Son of Neptune', 'Rick Riordan', '#2c5d8a', '#f6f1e6', 'son-of-neptune'),
+  book('The Mark of Athena', 'Rick Riordan', '#3a3558', '#f6f1e6', 'mark-of-athena'),
+  book('The House of Hades', 'Rick Riordan', '#3a2434', '#f6f1e6', 'house-of-hades'),
+  book('The Blood of Olympus', 'Rick Riordan', '#e4dc9a', '#3a3218', 'blood-of-olympus', true),
+
+  // Stacked books
+  book('The $100 Startup', 'Chris Guillebeau', '#f1e6cf', '#9a2e28', '100-startup', true),
+  book('The Psychology of Money', 'Morgan Housel', '#efe8d6', '#2a2a2a', 'psychology-of-money'),
+  book('Sherlock Holmes: Death Cloud', 'Andrew Lane', '#1c1c1c', '#d8c39a', 'death-cloud'),
+
+  // Last shelf photo
+  book('Ikigai', 'Héctor García and Francesc Miralles', '#a9cbe0', '#1e3344', 'ikigai'),
+  book('Do Epic Shit', 'Ankur Warikoo', '#f0d21c', '#1c1c1c', 'do-epic-shit'),
+  book('The Subtle Art of Not Giving a F*ck', 'Mark Manson', '#e8793a', '#1c1c1c', 'subtle-art'),
+  book('The Richest Man in Babylon', 'George S. Clason', '#2c2540', '#f6f1e6', 'richest-man'),
+  book('Everything Is F*cked', 'Mark Manson', '#3dbaa4', '#1c1c1c', 'everything-fucked'),
+  book('Pokémon Adventures', 'Hidenori Kusaka and Mato', '#d23b36', '#f6f1e6', 'pokemon-adventures-red'),
+  book('Pokémon Adventures', 'Hidenori Kusaka and Mato', '#7fbf45', '#1c1c1c', 'pokemon-adventures-green'),
+  book('The 48 Laws of Power', 'Robert Greene', '#e4572e', '#f3d27a', '48-laws'),
 ];
 
-/** Mono label on each pin */
 export const readingKindBadge: Record<ReadingKind, string> = {
   article: 'ARTICLE',
   book: 'BOOK',

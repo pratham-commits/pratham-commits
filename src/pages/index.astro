@@ -1,50 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Nav from '../components/Nav.astro';
-import AsciiHero from '../components/AsciiHero.astro';
-import Hero from '../components/Hero.astro';
-import About from '../components/About.astro';
-import Experience from '../components/Experience.astro';
-import Education from '../components/Education.astro';
-import OpenSourceContributions from '../components/OpenSourceContributions.astro';
-import Research from '../components/Research.astro';
-import ProjectList from '../components/ProjectList.astro';
-import SideRepos from '../components/SideRepos.astro';
-import ReadingTeaser from '../components/ReadingTeaser.astro';
+import FrontPage from '../components/FrontPage.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
-import { readingPage } from '../data/reading';
+import '../styles/newspaper.css';
 ---
 
 <BaseLayout title={site.title} description={site.description}>
-  <AsciiHero />
-  <Nav
-    name={site.navName}
-    availability={site.availability}
-    resumeHref={site.resume.href}
-  />
-  <main>
-    <Hero
+  <main class="paper">
+    <FrontPage />
+    <Footer
       name={site.name}
-      subline={site.subline}
-      tagline={site.heroTagline}
-      heroKicker={site.heroKicker}
-      contact={site.contact}
-      elsewhere={site.elsewhere}
+      siteUrl={Astro.site?.href.replace(/\/$/, '') ?? ''}
+      resumeHref={site.resume.href}
+      resumeLabel={site.resume.label}
     />
-    <About text={site.about} />
-    <Experience entries={site.experience} />
-    <ProjectList projects={site.projects} />
-    <Research projects={site.researchProjects} publications={site.publications} />
-    <Education entries={site.education} />
-    <OpenSourceContributions contributions={site.openSourceContributions} writing={site.writing} />
-    <SideRepos intro={site.sideReposIntro} repos={site.sideRepos} />
-    <ReadingTeaser title={readingPage.title} blurb={readingPage.intro} />
   </main>
-  <Footer
-    name={site.name}
-    siteUrl={Astro.site?.href.replace(/\/$/, '') ?? ''}
-    resumeHref={site.resume.href}
-    resumeLabel={site.resume.label}
-  />
 </BaseLayout>

@@ -23,7 +23,7 @@ const heroLinks = [...contact, ...elsewhere];
         <span class="hero-status-line hero-status-kicker">{heroKicker}</span>
       </div>
 
-      <h1 class="hero-title" set:html={name.split(' ').join('<br />')} />
+      <h1 class="hero-title">{name}</h1>
       <p class="hero-subline mono">{subline}</p>
       <p class="hero-tagline">{tagline}</p>
     </div>
