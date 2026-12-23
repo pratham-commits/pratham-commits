@@ -17,7 +17,7 @@ interface Props {
 const { title, description } = Astro.props;
 const origin = Astro.site?.href.replace(/\/$/, '') ?? 'https://prathamshah.in';
 const canonical = new URL(Astro.url.pathname, Astro.site ?? origin);
-const ogImage = new URL('/og.svg', origin).href;
+const ogImage = new URL('/og.png', origin).href;
 
 const jsonLd = [
   buildWebSiteJsonLd(origin),
@@ -56,6 +56,9 @@ const jsonLdScript = JSON.stringify(jsonLd);
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Pratham Shah — software engineer portfolio at prathamshah.in" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
